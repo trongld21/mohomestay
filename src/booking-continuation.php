@@ -183,7 +183,7 @@ function booking_continuation_context(PDO $pdo, string $bookingId): array
             $quote = promotion_apply_quote($pdo, [
                 'room' => $room, 'package' => $package, 'start' => $start,
                 'phone' => $parent['guest_phone'], 'email' => $parent['guest_email'] ?? '', 'name' => $parent['guest_name'],
-            ]);
+            ], null, true);
             $packages[] = ['id' => $package['id'], 'name' => $package['name'], 'price' => $quote['total'], 'start' => $start->format(DATE_ATOM), 'end' => $end->format(DATE_ATOM)];
         } catch (BookingException $error) {
             continue;

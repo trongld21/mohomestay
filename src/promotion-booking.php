@@ -22,7 +22,7 @@ function promotion_refresh_locked_quote(PDO $pdo, array $quote, array $room, arr
     return promotion_apply_quote($pdo, $quote);
 }
 
-function promotion_apply_quote(PDO $pdo, array $quote, ?int $agreedPrice = null): array
+function promotion_apply_quote(PDO $pdo, array $quote, ?int $agreedPrice = null, bool $continuation = false): array
 {
     if (!isset($quote['package'])) {
         return $quote;
@@ -35,7 +35,8 @@ function promotion_apply_quote(PDO $pdo, array $quote, ?int $agreedPrice = null)
     );
     $package = promotion_price(
         $pdo, $quote['room'], $package, $quote['start'],
-        (string)($quote['phone'] ?? ''), (string)($quote['email'] ?? ''), (string)($quote['name'] ?? '')
+        (string)($quote['phone'] ?? ''), (string)($quote['email'] ?? ''), (string)($quote['name'] ?? ''),
+        $continuation
     );
     $quote = array_replace($quote, booking_package_snapshot($package));
     if (($quote['extraHours'] ?? 0) > 0) {

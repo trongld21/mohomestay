@@ -69,6 +69,9 @@ $boundary = mysql_datetime($day->setTime(21, 0));
 $end = mysql_datetime($day->modify('+1 day')->setTime(9, 0));
 $pdo->prepare("INSERT INTO bookings (id,booking_code,room_id,check_in,check_out,status,payment_status,guest_name,guest_phone,guest_email,number_of_guests) VALUES (?,'MO-PARENT','r',?,?,'CONFIRMED','PAID','Guest','0901234567','guest@example.test',2)")
     ->execute([$parentId, $start, $boundary]);
+promotion_save($pdo, ['name' => 'Kh?ch c?', 'type' => 'RETURNING', 'percent' => 10, 'enabled' => true, 'minStays' => 1]);
+$prices = array_column(booking_continuation_context($pdo, $parentId)['packages'], 'price', 'id');
+continuation_check($prices['three'] === 143000 && $prices['night'] === 258000, 'Active parent qualifies for returning discount in package preview.');
 $image = ['mime' => 'image/png', 'bytes' => 'synthetic-image-data'];
 save_booking_identity($pdo, $parentId, ['front' => $image], false);
 continuation_check(booking_continuation_context($pdo, $parentId)['missingIdentitySides'] === ['back'], 'Ask for only the missing side on the original booking.');
@@ -76,6 +79,7 @@ continuation_reject(fn() => create_booking_continuation($pdo, $parentId, ['packa
 $onlineRequest = ['packageId' => 'three', 'requestId' => uuid(), 'guestCheckout' => true];
 continuation_reject(fn() => create_booking_continuation($pdo, $parentId, $onlineRequest + ['expectedPrice' => 1], ['back' => $image]));
 $pending = create_booking_continuation($pdo, $parentId, $onlineRequest, ['back' => $image]);
+continuation_check((int)$pending['total_price'] === 143000, 'Online continuation charges the discounted preview price.');
 continuation_check($pending['status'] === 'PENDING' && $pending['payment_method'] === 'payos', 'Online continuation must have a separate pending order.');
 $linkedId = fn() => $pdo->query("SELECT continued_to_booking_id FROM bookings WHERE id='$parentId'")->fetchColumn();
 continuation_check($linkedId() === null, 'Awaiting payment must not end the earlier stay.');
@@ -124,7 +128,7 @@ $input = ['packageId' => 'night', 'requestId' => uuid(), 'guestPhone' => '099999
 $child = create_booking_continuation($pdo, $parentId, $input);
 continuation_check($child['check_in'] === $boundary && $child['check_out'] === $end, 'Night must begin at 21:00 and end at 09:00.');
 continuation_check($child['guest_phone'] === '0901234567', 'Guest identity must come from the original booking.');
-continuation_check($child['continued_from_booking_id'] === $parentId && (int)$child['total_price'] === 287000, 'New package has its own linked booking and price.');
+continuation_check($child['continued_from_booking_id'] === $parentId && (int)$child['total_price'] === 258000, 'New package has its own linked booking and price.');
 $retry = create_booking_continuation($pdo, $parentId, $input);
 continuation_check($retry['id'] === $child['id'], 'Retry must not create another package.');
 continuation_reject(fn() => create_booking_continuation($pdo, $parentId, ['packageId' => 'night', 'requestId' => uuid()]));

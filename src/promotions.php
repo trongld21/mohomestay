@@ -202,7 +202,7 @@ function promotion_completed_stays(PDO $pdo, string $phone, string $email, strin
     return $count;
 }
 
-function promotion_price(PDO $pdo, array $room, array $package, DateTimeImmutable $start, string $phone, string $email, string $name = ''): array
+function promotion_price(PDO $pdo, array $room, array $package, DateTimeImmutable $start, string $phone, string $email, string $name = '', bool $continuation = false): array
 {
     $start = $start->setTimezone(new DateTimeZone('Asia/Ho_Chi_Minh'));
     $base = (int)($package['basePrice'] ?? $package['price']);
@@ -227,7 +227,8 @@ function promotion_price(PDO $pdo, array $room, array $package, DateTimeImmutabl
                 continue;
             }
         } else {
-            $stays ??= promotion_completed_stays($pdo, $phone, $email, $name);
+            // A validated active parent counts as one stay for its continuation.
+            $stays ??= promotion_completed_stays($pdo, $phone, $email, $name) + (int)$continuation;
             if ($stays < $promotion['minStays']) {
                 continue;
             }
