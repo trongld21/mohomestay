@@ -430,8 +430,10 @@
             ["Giờ thực làm", hours(total("minutes")) + "h"], ["Ngày công", total("working_days")],
             ["Chưa có ca", entries.filter((entry) => entry.details.shifts.length === 0).length],
         ].map(([label, value]) => `<div><span class="hr-muted text-sm">${label}</span><strong>${value}</strong></div>`).join("");
-        const options = employees.filter((employee) => !entries.some((entry) => entry.employee_id === employee.id)
-            && employee.start_date <= period.end_date && (!employee.end_date || employee.end_date >= period.start_date));
+        const options = employees.filter((employee) => (
+            !entries.some((entry) => entry.employee_id === employee.id)
+            && (!employee.end_date || employee.end_date >= period.start_date)
+        ));
         const select = find("[data-add-employee] select");
         select.innerHTML = '<option value="">Chọn nhân viên</option>' + options.map((employee) => `<option value="${escape(employee.id)}">${escape(employee.code + " — " + employee.name)}${employee.status === "inactive" ? " (đã nghỉ)" : ""}</option>`).join("");
         find("[data-add-employee] button[type=submit]").disabled = options.length === 0;

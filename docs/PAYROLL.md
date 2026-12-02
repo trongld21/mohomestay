@@ -65,7 +65,8 @@ Excel nhân viên. Phần nhập và xác nhận ca trong kỳ vẫn có tại
 
 Chi tiết kỳ lương gồm tổng thực nhận, số nhân viên, giờ thực làm, tổng ngày công
 và số người chưa có ca. Nút Thêm nhân viên mở form ngay trong phần tổng quan;
-mọi kỳ đều có thể thêm nhân viên và xóa dòng. Bảng rà soát có tìm theo tên/mã/vị trí,
+mọi kỳ đều có thể thêm nhân viên và xóa dòng. Khi thêm thủ công, ngày vào làm
+không giới hạn kỳ được chọn. Bảng rà soát có tìm theo tên/mã/vị trí,
 lọc vị trí, lọc nhanh chưa có ca/theo giờ/lương tháng, sắp theo giờ/tên/thực nhận
 và tùy chọn cột lương cơ bản/phụ cấp/khấu trừ. Tổng ở chân bảng tính trên các dòng
 đang lọc, tổng phía trên luôn tính toàn kỳ. Giờ hiển thị từ phút chấm công, nút

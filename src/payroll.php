@@ -382,8 +382,7 @@ function payroll_mutate_period(PDO $pdo, array $input, string $actor): array
                 if (!$existing && $employee['status'] === 'deleted') {
                     throw new BookingException('Hồ sơ nhân viên đã được xóa.', 404);
                 }
-                if (!$existing && ($employee['start_date'] > $period['end_date']
-                    || ($employee['end_date'] !== null && $employee['end_date'] < $period['start_date']))) {
+                if (!$existing && $employee['end_date'] !== null && $employee['end_date'] < $period['start_date']) {
                     throw new BookingException('Nhân viên không làm việc trong kỳ này.', 422);
                 }
                 // An existing row always keeps its own salary and identity snapshot.

@@ -165,6 +165,14 @@ payroll_reject(fn() => payroll_save_employee($pdo, array_replace($employeeInput,
 payroll_reject(fn() => payroll_delete_employee($pdo, ['id' => $employee['id'], 'version' => 3]), 404);
 payroll_reject(fn() => payroll_mutate_period($pdo, ['action' => 'entry/save', 'period_id' => $emptyPeriod['id'], 'version' => 1, 'employee_id' => $employee['id']], 'admin'), 404);
 echo "Personnel deletion, concurrency, hidden records and preserved payroll history: OK\n";
+
+$lateEmployee = payroll_save_employee($pdo, array_replace($employeeInput, ['start_date' => '2026-12-02']));
+$detail = payroll_mutate_period($pdo, [
+    'action' => 'entry/save', 'period_id' => $emptyPeriod['id'], 'version' => 1,
+    'employee_id' => $lateEmployee['id'],
+], 'admin');
+payroll_check(count($detail['entries']) === 1 && $detail['entries'][0]['employee_id'] === $lateEmployee['id'], 'Manual additions must accept employees who started after the period ended.');
+
 require_once APP_ROOT . '/src/payroll-export.php';
 $exportDetail = payroll_period_detail($pdo, $period['id']);
 $exportDetail['entries'][0]['employee_name'] = '=HYPERLINK("test") <Tên>';

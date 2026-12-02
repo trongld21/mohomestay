@@ -91,8 +91,8 @@ function session(staff = false) {
         const createdEmployee = (await (await createdResponse).json()).employee;
         employeeCode = createdEmployee.code;
         createdEmployeeId = createdEmployee.id;
-        // Keep this October payroll fixture eligible independently of today's date.
-        php('db()->prepare("UPDATE payroll_employees SET start_date=? WHERE id=?")->execute([$argv[1],$argv[2]]);', ["2026-10-01", createdEmployeeId]);
+        // Verify manual addition to an October period for a profile that starts in November.
+        php('db()->prepare("UPDATE payroll_employees SET start_date=? WHERE id=?")->execute([$argv[1],$argv[2]]);', ["2026-11-01", createdEmployeeId]);
         assert.match(employeeCode, /^NV-[A-F0-9]{12}$/);
         await page.getByText("Đã lưu hồ sơ nhân viên.", { exact: true }).waitFor();
         assert.equal(await page.locator("[data-payroll] [data-status]").count(), 0, "Inline notification banner must be removed.");
