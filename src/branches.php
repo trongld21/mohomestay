@@ -178,6 +178,10 @@ function branch_html(string $html): string
 function render_branch_selector(bool $admin = false): void
 {
     $destination = $admin ? '/admin' : '/rooms';
+    $home = !$admin && branch_path() === '/';
+    $selectorClass = $home
+        ? 'flex flex-col gap-4 rounded-2xl border border-[#ded8d0] bg-[#f6f3ee] p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5'
+        : 'branch-selector';
     $branches = [1, 2];
     if ($admin) {
         $account = current_account();
@@ -186,13 +190,37 @@ function render_branch_selector(bool $admin = false): void
         }
     }
     ?>
-    <nav class="branch-selector" aria-label="Chọn chi nhánh">
-        <span class="w-full font-semibold sm:w-auto">Chi nhánh</span>
-        <?php foreach ($branches as $branch): ?>
-            <a data-branch-switch href="<?= e(branch_url($destination, $branch)) ?>"
-                class="branch-link"
-                <?= branch_id() === $branch ? 'aria-current="true"' : '' ?>><?= e(branch_label($branch)) ?></a>
-        <?php endforeach ?>
+    <nav class="<?= $selectorClass ?>" aria-label="Chọn chi nhánh">
+        <?php if ($home): ?>
+            <div class="flex items-center gap-2.5">
+                <span class="grid size-12.5 shrink-0 place-items-center rounded-full bg-[#ebe3d7] text-[#79543e]">
+                    <svg aria-hidden="true" class="size-5" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M21 10c0 6-9 12-9 12S3 16 3 10a9 9 0 1 1 18 0Z"/>
+                        <circle cx="12" cy="10" r="3"/>
+                    </svg>
+                </span>
+                <div>
+                    <span class="block text-xl leading-7 font-medium text-[#3e2d22]">Chọn chi nhánh</span>
+                    <span class="block text-sm leading-5 text-[#7d6654]">Tìm không gian dành cho bạn</span>
+                </div>
+            </div>
+        <?php else: ?>
+            <span class="w-full font-semibold sm:w-auto">Chi nhánh</span>
+        <?php endif ?>
+        <div class="<?= $home ? 'flex flex-wrap items-stretch gap-1 rounded-full bg-[#ebe5dc] p-1.25' : 'contents' ?>">
+            <?php foreach ($branches as $branch): ?>
+                <?php $active = branch_id() === $branch; ?>
+                <a data-branch-switch href="<?= e(branch_url($destination, $branch)) ?>"
+                    class="<?= $home ? 'home-branch-link' : 'branch-link' ?>"
+                    <?= $active ? 'aria-current="true"' : '' ?>><?php if ($home && $active): ?>
+                    <svg aria-hidden="true" class="size-4 shrink-0" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="m5 12 4 4L19 6"/>
+                    </svg>
+                    <?php endif ?><?= e(branch_label($branch)) ?></a>
+            <?php endforeach ?>
+        </div>
     </nav>
     <?php
 }

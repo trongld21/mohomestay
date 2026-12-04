@@ -106,6 +106,22 @@
 .branch-selector .branch-link:focus-visible {
     @apply outline-2 outline-offset-2 outline-[#79543e];
 }
+.home-branch-link {
+    @apply flex min-h-11 min-w-0 flex-1 items-center justify-center gap-2 rounded-full px-2 py-2 text-center text-sm leading-6 font-medium wrap-anywhere text-[#79543e];
+    @apply sm:min-h-13 sm:flex-[0_1_auto] sm:gap-2.5 sm:px-5 sm:text-lg;
+}
+.home-branch-link:hover {
+    @apply bg-[#e1d7ca];
+}
+.home-branch-link[aria-current="true"] {
+    @apply bg-[#79543e] font-semibold text-white;
+}
+.home-branch-link[aria-current="true"]:hover {
+    @apply bg-[#65432e];
+}
+.home-branch-link:focus-visible {
+    @apply outline-2 outline-offset-2 outline-[#79543e];
+}
 .branch-empty h1 {
     @apply mt-3 text-2xl font-semibold;
 }
