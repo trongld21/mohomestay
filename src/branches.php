@@ -180,7 +180,7 @@ function render_branch_selector(bool $admin = false): void
     $home = !$admin && branch_path() === '/';
     $destination = $admin ? '/admin' : ($home ? '/' : '/rooms');
     $selectorClass = $home
-        ? 'flex flex-col gap-4 rounded-2xl border border-[#ded8d0] bg-[#f6f3ee] p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5'
+        ? 'flex flex-col gap-3 rounded-2xl border border-[#ded8d0] bg-[#f6f3ee] p-3.5 sm:flex-row sm:items-center sm:justify-between sm:p-4'
         : 'branch-selector';
     $branches = [1, 2];
     if ($admin) {
@@ -193,22 +193,22 @@ function render_branch_selector(bool $admin = false): void
     <nav class="<?= $selectorClass ?>" aria-label="Chọn chi nhánh">
         <?php if ($home): ?>
             <div class="flex items-center gap-2.5">
-                <span class="grid size-12.5 shrink-0 place-items-center rounded-full bg-[#ebe3d7] text-[#79543e]">
-                    <svg aria-hidden="true" class="size-5" viewBox="0 0 24 24" fill="none"
+                <span class="grid size-11 shrink-0 place-items-center rounded-full bg-[#ebe3d7] text-[#79543e]">
+                    <svg aria-hidden="true" class="size-4.5" viewBox="0 0 24 24" fill="none"
                         stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                         <path d="M21 10c0 6-9 12-9 12S3 16 3 10a9 9 0 1 1 18 0Z"/>
                         <circle cx="12" cy="10" r="3"/>
                     </svg>
                 </span>
                 <div>
-                    <span class="block text-xl leading-7 font-medium text-[#3e2d22]">Chọn chi nhánh</span>
+                    <span class="block text-lg leading-6 font-medium text-[#3e2d22]">Chọn chi nhánh</span>
                     <span class="block text-sm leading-5 text-[#7d6654]">Tìm không gian dành cho bạn</span>
                 </div>
             </div>
         <?php else: ?>
             <span class="w-full font-semibold sm:w-auto">Chi nhánh</span>
         <?php endif ?>
-        <div class="<?= $home ? 'flex flex-wrap items-stretch gap-1 rounded-full bg-[#ebe5dc] p-1.25' : 'contents' ?>">
+        <div class="<?= $home ? 'flex flex-wrap items-stretch gap-1 rounded-full bg-[#ebe5dc] p-1' : 'contents' ?>">
             <?php foreach ($branches as $branch): ?>
                 <?php
                 $active = branch_id() === $branch;
