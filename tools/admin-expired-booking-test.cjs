@@ -6,13 +6,22 @@ const start = source.indexOf('    function renderBookingRow(');
 const end = source.indexOf('    async function bookingAction(', start);
 assert.ok(start >= 0 && end > start, 'Locate the actual booking row renderer');
 const context = vm.createContext({
+    window: {},
     LANG_HOME: { abilities: ['bookings.payment', 'bookings.update'], isSuperAdmin: false },
     bookingSuccessLink: () => '', esc: String, icon: () => '', bookingDate: String, cash: String,
     statusNames: { EXPIRED: 'Hết hạn giữ chỗ' },
     MoBookingFilters: require('../public/assets/admin-booking-filters.js'),
 });
+const paymentNamesStart = source.indexOf('    const paymentNames =');
+const paymentNamesEnd = source.indexOf('    function bookingDate(', paymentNamesStart);
+assert.ok(paymentNamesStart >= 0 && paymentNamesEnd > paymentNamesStart, 'Locate the payment status labels');
 const abilitiesStart = source.indexOf('    function canShowBookingActions(');
-vm.runInContext(source.slice(abilitiesStart, source.indexOf('    function bookingSuccessLink(', abilitiesStart)) + source.slice(start, end), context);
+vm.runInContext(
+    source.slice(paymentNamesStart, paymentNamesEnd)
+        + source.slice(abilitiesStart, source.indexOf('    function bookingSuccessLink(', abilitiesStart))
+        + source.slice(start, end),
+    context,
+);
 const booking = { id: 'test', status: 'EXPIRED', payment_status: 'PENDING', booking_source: 'WEBSITE' };
 for (const isSuperAdmin of [false, true]) {
     context.LANG_HOME.isSuperAdmin = isSuperAdmin;
