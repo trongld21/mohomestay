@@ -71,6 +71,17 @@ function can_use(string $permission): bool
         && account_has_permission($account, $permission);
 }
 
+function booking_exports_residence_only(): bool
+{
+    return strcasecmp((string)(current_account()['email'] ?? ''), 'nhansu@mohomestay.vn') === 0;
+}
+
+function can_export_booking_residence(): bool
+{
+    return can_use('bookings.view') && (can_use('bookings.identity.download')
+        || (booking_exports_residence_only() && can_use('bookings.identity')));
+}
+
 function account_has_permission(array $account, string $permission): bool
 {
     if ($account['root']) {

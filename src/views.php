@@ -165,6 +165,14 @@ function render_page(string $title, callable $content, array $options = []): nev
         <script defer src="<?= e(asset_url('/assets/room-image-draft.js')) ?>"></script>
         <script defer src="<?= e(asset_url('/assets/admin-permissions.js')) ?>"></script>
         <script defer src="<?= e(asset_url('/assets/admin-booking-filters.js')) ?>"></script>
+        <?php if ($adminPath === '/admin' && can_use('bookings.view')): ?>
+            <script defer src="<?= e(asset_url('/assets/booking-excel.js')) ?>"></script>
+        <?php endif ?>
+
+        <?php if ($adminPath === '/admin' && can_export_booking_residence()): ?>
+            <script defer src="<?= e(asset_url('/assets/jsQR.js')) ?>"></script>
+            <script defer src="<?= e(asset_url('/assets/admin-residence.js')) ?>"></script>
+        <?php endif; ?>
         <script defer src="<?= e(asset_url('/assets/admin.js')) ?>"></script>
         <script defer src="<?= e(asset_url('/assets/booking-continuation.js')) ?>"></script>
         <script defer src="<?= e(asset_url('/assets/booking-stay.js')) ?>"></script>
@@ -1132,6 +1140,8 @@ function render_admin(): void
 {
     require_once APP_ROOT . '/src/manual-booking-view.php';
     $canCreateBooking = can_use('bookings.create');
+    $canExportBookings = can_use('bookings.view') && !booking_exports_residence_only();
+    $canExportResidence = can_export_booking_residence();
     ?>
     <div class="admin-shell">
         <section data-admin-panel="bookings">
@@ -1144,6 +1154,24 @@ function render_admin(): void
                     <button type="button" class="button outline" data-refresh-bookings><?= admin_icon('refresh') ?> Làm mới</button>
                     <?php if ($canCreateBooking): ?>
                         <button type="button" class="button" data-create-booking><?= admin_icon('plus') ?><span class="hidden sm:inline">Tạo đơn đặt phòng</span><span class="sm:hidden">Tạo đơn</span></button>
+                    <?php endif ?>
+                    <?php if ($canExportBookings || $canExportResidence): ?>
+                        <details class="relative max-sm:col-span-full" data-booking-exports>
+                            <summary class="button outline list-none gap-2 max-sm:w-full [&::-webkit-details-marker]:hidden">
+                                <span data-booking-export-label>Thao tác</span>
+                                <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                    <path d="m6 9 6 6 6-6" />
+                                </svg>
+                            </summary>
+                            <div class="booking-export-menu">
+                                <?php if ($canExportBookings): ?>
+                                    <button type="button" data-booking-export="list">Xuất Excel danh sách đặt phòng</button>
+                                <?php endif ?>
+                                <?php if ($canExportResidence): ?>
+                                    <button type="button" data-booking-export="residence">Xuất Excel khai báo lưu trú</button>
+                                <?php endif ?>
+                            </div>
+                        </details>
                     <?php endif ?>
                 </div>
             </div>

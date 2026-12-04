@@ -95,6 +95,10 @@
         CANCELLED: "Đã hủy",
         EXPIRED: "Hết hạn giữ chỗ",
     };
+    const paymentNames = {
+        UNPAID: "Chưa thanh toán", PENDING: "Chờ thanh toán", PAID: "Đã thanh toán",
+        FAILED: "Thanh toán lỗi", REFUNDED: "Đã hoàn tiền",
+    };
     function bookingDate(value, withSeconds = false) {
         if (!value) return "—";
         const date = new Date(value.includes("T") ? value : value.replace(" ", "T") + "Z");
@@ -204,8 +208,10 @@
     }
     const bookingPagination = MoPagination.create("bookings", renderBookings);
     const roomPagination = MoPagination.create("rooms", renderRooms, 9);
+    const filteredBookings = () => bookings.filter(item => MoBookingFilters.matches(item, bookingFilters));
+
     function renderBookings() {
-        const filtered = bookings.filter(item => MoBookingFilters.matches(item, bookingFilters));
+        const filtered = filteredBookings();
         one('[data-filter-count]').textContent = `${filtered.length} / ${bookings.length} đơn`;
         const view = bookingPagination.slice(filtered);
         one("[data-booking-results]").innerHTML = filtered.length
@@ -216,6 +222,81 @@
                   .join("")}</tbody></table></div>${bookingPagination.render(view, "đơn")}`
             : '<div class="empty-state" role="status">Chưa có đặt phòng phù hợp. Thử đổi bộ lọc hoặc làm mới danh sách.</div>';
     }
+    async function exportBookings(type) {
+        if (bookingPanel.getAttribute('aria-busy') === 'true' || !one('[data-booking-results]', bookingPanel)) {
+            LangUI.toast({ title: 'Danh sách đặt phòng chưa sẵn sàng' });
+            return;
+        }
+
+        const residence = type === 'residence';
+        const selected = filteredBookings().filter(booking => !residence || window.MoResidence?.eligibleForExport(booking));
+        if (!selected.length) {
+            LangUI.toast({ title: residence ? 'Không có đơn đủ điều kiện khai báo lưu trú' : 'Không có đơn trong bộ lọc hiện tại' });
+            return;
+        }
+
+        if (!residence) {
+            const rows = selected.map(booking => [
+                booking.booking_code, booking.guest_name, booking.guest_phone, booking.room_name,
+                bookingDate(booking.check_in), bookingDate(booking.check_out), Number(booking.total_price),
+                paymentNames[booking.payment_status] || 'Chưa thanh toán', statusNames[booking.status] || booking.status,
+            ]);
+            window.MoBookingExcel.download('Danh-sach-dat-phong', 'Đặt phòng', [
+                'Mã đơn', 'Khách hàng', 'Số điện thoại', 'Phòng', 'Nhận phòng', 'Trả phòng',
+                'Tổng tiền (đ)', 'Thanh toán', 'Trạng thái',
+            ], rows, [19, 28, 18, 22, 23, 23, 19, 23, 23]);
+            return;
+        }
+
+        const rows = [];
+        for (const booking of selected) {
+            const card = await window.MoResidence.readCard(
+                (side, signal) => fetchIdentityImage(booking.id, side, signal), AbortSignal.timeout(12000),
+            );
+            rows.push([
+                booking.booking_code, card?.number, card?.name || booking.guest_name, card?.birth, card?.sex,
+                booking.guest_phone, booking.room_name, bookingDate(booking.check_in).match(/\d{2}\/\d{2}\/\d{4}/)?.[0],
+                bookingDate(booking.check_out).match(/\d{2}\/\d{2}\/\d{4}/)?.[0], 'Du lịch', card?.address,
+                card ? 'Đối chiếu thông tin từ QR' : 'Bổ sung thông tin CCCD',
+            ]);
+        }
+        window.MoBookingExcel.download('Khai-bao-luu-tru', 'Khai báo lưu trú', [
+            'Mã đơn', 'Số CCCD', 'Họ và tên', 'Ngày sinh', 'Giới tính', 'Số điện thoại', 'Số phòng',
+            'Ngày đến', 'Ngày dự kiến rời', 'Lý do lưu trú', 'Địa chỉ trên CCCD', 'Ghi chú đối chiếu',
+        ], rows, [19, 19, 28, 16, 14, 18, 22, 16, 21, 19, 45, 30]);
+    }
+
+    const exportMenu = one('[data-booking-exports]');
+    if (exportMenu) {
+        const summary = one('summary', exportMenu);
+        const label = one('[data-booking-export-label]', exportMenu);
+        const buttons = all('[data-booking-export]', exportMenu);
+        document.addEventListener('click', event => {
+            if (!exportMenu.contains(event.target)) exportMenu.open = false;
+        });
+        exportMenu.addEventListener('keydown', event => {
+            if (event.key !== 'Escape' || !exportMenu.open) return;
+            exportMenu.open = false;
+            summary.focus();
+        });
+        buttons.forEach(button => {
+            button.addEventListener('click', async () => {
+                exportMenu.open = false;
+                summary.focus();
+                buttons.forEach(item => { item.disabled = true; });
+                label.textContent = 'Đang xuất…';
+                try {
+                    await exportBookings(button.dataset.bookingExport);
+                } catch {
+                    LangUI.toast({ type: 'error', title: 'Chưa xuất được Excel', message: 'Vui lòng thử lại.' });
+                } finally {
+                    label.textContent = 'Thao tác';
+                    buttons.forEach(item => { item.disabled = false; });
+                }
+            });
+        });
+    }
+
     function setupBookingRange() {
         const dialog = one('[data-range-dialog]');
         const open = one('[data-range-open]');
@@ -305,10 +386,7 @@
     function renderBookingRow(booking) {
         const successLink = bookingSuccessLink(booking);
         const source = { PHONE: "Điện thoại", ZALO: "Zalo", WEBSITE: "Website" }[booking.booking_source] || "Website";
-        const payment = {
-            UNPAID: "Chưa thanh toán", PENDING: "Chờ thanh toán", PAID: "Đã thanh toán",
-            FAILED: "Thanh toán lỗi", REFUNDED: "Đã hoàn tiền",
-        }[booking.payment_status] || "Chưa thanh toán";
+        const payment = paymentNames[booking.payment_status] || "Chưa thanh toán";
         const method = { cash: "Tiền mặt", bank_transfer: "Chuyển khoản", payos: "payOS" }[booking.payment_method] || "";
         const canCollect = LANG_HOME.abilities.includes("bookings.payment")
             && !Number(booking.is_test)
@@ -352,6 +430,10 @@
                 ? `<button type="button" data-view-identity="${esc(booking.id)}" class="min-h-10 rounded-lg border border-stone-300 bg-white px-3 py-2 text-xs font-medium text-stone-700 hover:bg-stone-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-800">Xem CCCD</button>`
                 : '<span class="text-xs text-stone-500">Đã lưu CCCD</span>')
             : '<span class="text-xs text-stone-500">Chưa có CCCD</span>';
+
+        const residenceButton = window.MoResidence?.eligible(booking)
+            ? `<button type="button" data-prepare-residence="${esc(booking.id)}" class="min-h-10 rounded-lg border border-amber-200 bg-white px-3 py-2 text-xs font-medium text-amber-950 enabled:hover:bg-amber-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-800 disabled:opacity-50">Chuẩn bị khai báo</button>`
+            : '';
         return `<tr data-booking-tone="${MoBookingFilters.tone(booking)}">
             <td class="booking-photo-cell"><img class="booking-room-photo" src="${esc(booking.room_image || '/images/white-illustration.jpg')}" alt="Phòng ${esc(booking.room_name)}" width="104" height="78" loading="lazy"></td>
             <td class="booking-guest-cell"><div class="booking-cell">
@@ -363,6 +445,7 @@
                     <a class="booking-meta booking-phone" href="tel:${esc(booking.guest_phone)}">${icon("phone")} ${esc(booking.guest_phone)}</a>
                     <span class="booking-source">${icon(booking.booking_source === "PHONE" ? "phone" : "message-circle")} ${source}</span>
                 </div>
+                ${residenceButton}
                 ${identity}
                 ${booking.guest_note && !booking.continued_from_booking_id ? `<details class="booking-note"><summary>Ghi chú khách</summary><p>${esc(booking.guest_note)}</p></details>` : ""}
             </div></td>
@@ -763,6 +846,26 @@
         if (stayButton && LANG_HOME.manualDateOverride === true) {
             const booking = bookings.find((item) => item.id === stayButton.dataset.bookingStay);
             if (booking) document.dispatchEvent(new CustomEvent("mo:edit-booking-stay", { detail: { booking, trigger: stayButton } }));
+            return;
+        }
+
+        const residenceButton = event.target.closest('[data-prepare-residence]');
+        if (residenceButton) {
+            const id = residenceButton.dataset.prepareResidence;
+            residenceButton.disabled = true;
+            try {
+                const data = await request('/api/admin/bookings', { cache: 'no-store' });
+                const booking = data.bookings?.find(item => item.id === id);
+                if (!window.MoResidence?.eligible(booking)) {
+                    throw new Error('Đơn đã đổi trạng thái hoặc thiếu quyền xem CCCD. Tải lại danh sách để kiểm tra.');
+                }
+                window.MoResidence.open(booking, residenceButton,
+                    (side, signal) => fetchIdentityImage(id, side, signal), bookingDate);
+            } catch (error) {
+                LangUI.toast({ type: 'error', title: 'Chưa chuẩn bị được hồ sơ', message: error.message });
+            } finally {
+                residenceButton.disabled = false;
+            }
             return;
         }
         const identityButton = event.target.closest('[data-view-identity]');

@@ -1,0 +1,17 @@
+{
+  "manifest_version": 3,
+  "name": "Mơ Home · Chuẩn bị khai báo lưu trú",
+  "version": "1.0.0",
+  "description": "Điền bản nháp thông báo lưu trú từ đơn đã thanh toán của Mơ Home.",
+  "background": { "service_worker": "worker.js" },
+  "content_scripts": [
+    {
+      "matches": ["https://mohomestay.vn/admin*", "https://mohomestay.vn/chi-nhanh/2/admin*"],
+      "js": ["bridge.js"]
+    },
+    {
+      "matches": ["https://tbltkbtt.bocongan.gov.vn/temporary-residence-declaration-management-vn/temporary-residence-declaration-vn*"],
+      "js": ["portal.js"]
+    }
+  ]
+}
