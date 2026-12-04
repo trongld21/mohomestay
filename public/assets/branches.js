@@ -29,6 +29,46 @@
         return originalFetch(input, options);
     };
 
+    async function openBranchRooms(button) {
+        if (button.hasAttribute("aria-busy")) {
+            return;
+        }
+        button.setAttribute("aria-busy", "true");
+        try {
+            const response = await window.fetch(button.dataset.branchRooms);
+            if (!response.ok) {
+                throw new Error("Room list request failed");
+            }
+            const { rooms } = await response.json();
+            if (!Array.isArray(rooms)) {
+                throw new Error("Invalid room list");
+            }
+            if (rooms.length > 0) {
+                window.location.assign(button.dataset.branchDestination);
+            } else {
+                window.LangUI.toast({
+                    title: `${button.textContent.trim()} chưa có phòng`,
+                    message: "Mơ sẽ cập nhật danh sách phòng khi sẵn sàng đón bạn.",
+                });
+            }
+        } catch {
+            window.LangUI.toast({
+                type: "error",
+                title: "Chưa thể kiểm tra danh sách phòng",
+                message: "Bạn vui lòng thử lại sau.",
+            });
+        } finally {
+            button.removeAttribute("aria-busy");
+        }
+    }
+
+    document.addEventListener("click", (event) => {
+        const button = event.target.closest?.("button[data-branch-rooms]");
+        if (button) {
+            void openBranchRooms(button);
+        }
+    });
+
     // Covers links created later by room/calendar/admin templates in JavaScript.
     document.addEventListener("click", (event) => {
         const link = event.target.closest?.("a[href]");

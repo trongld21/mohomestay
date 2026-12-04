@@ -539,20 +539,51 @@ function render_room_cards(bool $liveAvailability = false): void
                 <p>Hẹn bạn quay lại thật sớm nhé.</p>
             </div><?php endif ?></div><?php }
 
-                                                                                                                                                                                        function render_home(): void
-                                                                                                                                                                                        { ?><script type="application/ld+json">
-        <?= json_encode(['@context' => 'https://schema.org', '@type' => 'LodgingBusiness', 'name' => 'Mơ Home', 'telephone' => '+84357907153', 'address' => ['@type' => 'PostalAddress', 'streetAddress' => '82 đường B18, KDC 91B', 'addressLocality' => 'Ninh Kiều', 'addressRegion' => 'Cần Thơ', 'addressCountry' => 'VN']], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) ?>
+function render_home(): void
+{
+    $profile = branch_profile();
+    $lodging = [
+        '@context' => 'https://schema.org',
+        '@type' => 'LodgingBusiness',
+        'name' => branch_id() === 1 ? 'Mơ Home' : 'Mơ Home · ' . $profile['name'],
+    ];
+    if ($profile['phone'] !== '') {
+        $lodging['telephone'] = $profile['phone'];
+    }
+    if ($profile['address'] !== '') {
+        $lodging['address'] = ['@type' => 'PostalAddress', 'streetAddress' => $profile['address'], 'addressCountry' => 'VN'];
+    }
+
+    if (branch_id() === 1) {
+        $heroImages = [
+            ['src' => asset_url('/images/hero/room-1.webp'), 'alt' => 'Không gian phòng tông hồng với giường đôi'],
+            ['src' => asset_url('/images/hero/room-2.webp'), 'alt' => 'Không gian phòng tông kem với rèm vàng và ghế sofa'],
+            ['src' => asset_url('/images/hero/room-3.webp'), 'alt' => 'Không gian phòng ấm áp dưới ánh đèn vàng'],
+            ['src' => asset_url('/images/hero/room-4.webp'), 'alt' => 'Không gian phòng tông tối với ánh đèn cầu vồng'],
+        ];
+    } else {
+        $heroImages = [];
+        foreach (rooms() as $room) {
+            foreach ($room['images'] as $image) {
+                $heroImages[] = ['src' => $image['path'], 'alt' => $image['caption'] ?: $room['name']];
+                if (count($heroImages) === 4) {
+                    break 2;
+                }
+            }
+        }
+        if (!$heroImages) {
+            $heroImages[] = ['src' => asset_url('/images/mo-home-illustration.png'), 'alt' => ''];
+        }
+    }
+    ?>
+    <script type="application/ld+json">
+        <?= json_encode($lodging, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG) ?>
     </script>
-    <?php $heroImages = [
-        ['file' => 'room-1.webp', 'alt' => 'Không gian phòng tông hồng với giường đôi'],
-        ['file' => 'room-2.webp', 'alt' => 'Không gian phòng tông kem với rèm vàng và ghế sofa'],
-        ['file' => 'room-3.webp', 'alt' => 'Không gian phòng ấm áp dưới ánh đèn vàng'],
-        ['file' => 'room-4.webp', 'alt' => 'Không gian phòng tông tối với ánh đèn cầu vồng'],
-    ]; ?>
-    <section class="hero" data-hero-carousel aria-label="Không gian Mơ Home" aria-roledescription="carousel">
+    <section class="hero" aria-label="Không gian Mơ Home"
+        <?= count($heroImages) > 1 ? 'data-hero-carousel aria-roledescription="carousel"' : '' ?>>
         <?php foreach ($heroImages as $index => $image): ?>
             <img class="hero-photo hero-slide <?= $index === 0 ? 'is-active' : '' ?>"
-                src="<?= e(asset_url('/images/hero/' . $image['file'])) ?>" alt="<?= e($image['alt']) ?>"
+                src="<?= e($image['src']) ?>" alt="<?= e($image['alt']) ?>"
                 width="1536" height="1024" data-hero-slide aria-hidden="<?= $index === 0 ? 'false' : 'true' ?>"
                 <?= $index === 0 ? 'fetchpriority="high"' : 'loading="lazy"' ?>>
         <?php endforeach ?>

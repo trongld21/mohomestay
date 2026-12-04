@@ -110,6 +110,9 @@
     @apply flex min-h-11 min-w-0 flex-1 items-center justify-center gap-2 rounded-full px-2 py-2 text-center text-sm leading-6 font-medium wrap-anywhere text-[#79543e];
     @apply sm:min-h-13 sm:flex-[0_1_auto] sm:gap-2.5 sm:px-5 sm:text-lg;
 }
+button.home-branch-link {
+    @apply appearance-none border-0 bg-transparent;
+}
 .home-branch-link:hover {
     @apply bg-[#e1d7ca];
 }

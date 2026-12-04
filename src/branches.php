@@ -177,8 +177,8 @@ function branch_html(string $html): string
 
 function render_branch_selector(bool $admin = false): void
 {
-    $destination = $admin ? '/admin' : '/rooms';
     $home = !$admin && branch_path() === '/';
+    $destination = $admin ? '/admin' : ($home ? '/' : '/rooms');
     $selectorClass = $home
         ? 'flex flex-col gap-4 rounded-2xl border border-[#ded8d0] bg-[#f6f3ee] p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5'
         : 'branch-selector';
@@ -210,15 +210,24 @@ function render_branch_selector(bool $admin = false): void
         <?php endif ?>
         <div class="<?= $home ? 'flex flex-wrap items-stretch gap-1 rounded-full bg-[#ebe5dc] p-1.25' : 'contents' ?>">
             <?php foreach ($branches as $branch): ?>
-                <?php $active = branch_id() === $branch; ?>
-                <a data-branch-switch href="<?= e(branch_url($destination, $branch)) ?>"
-                    class="<?= $home ? 'home-branch-link' : 'branch-link' ?>"
-                    <?= $active ? 'aria-current="true"' : '' ?>><?php if ($home && $active): ?>
-                    <svg aria-hidden="true" class="size-4 shrink-0" viewBox="0 0 24 24" fill="none"
-                        stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="m5 12 4 4L19 6"/>
-                    </svg>
-                    <?php endif ?><?= e(branch_label($branch)) ?></a>
+                <?php
+                $active = branch_id() === $branch;
+                $url = branch_url($destination, $branch);
+                $linkClass = $home ? 'home-branch-link' : 'branch-link';
+                ?>
+                <?php if (!$admin && $branch === 2 && !$active): ?>
+                    <button type="button" class="<?= $linkClass ?>"
+                        data-branch-rooms="<?= e(branch_url('/api/rooms', $branch)) ?>"
+                        data-branch-destination="<?= e($url) ?>"><?= e(branch_label($branch)) ?></button>
+                <?php else: ?>
+                    <a data-branch-switch href="<?= e($url) ?>" class="<?= $linkClass ?>"
+                        <?= $active ? 'aria-current="true"' : '' ?>><?php if ($home && $active): ?>
+                        <svg aria-hidden="true" class="size-4 shrink-0" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="m5 12 4 4L19 6"/>
+                        </svg>
+                        <?php endif ?><?= e(branch_label($branch)) ?></a>
+                <?php endif ?>
             <?php endforeach ?>
         </div>
     </nav>

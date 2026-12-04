@@ -49,6 +49,16 @@ async function api(page, url, body, method = body ? "POST" : "GET") {
                     errors.push(message.text());
                 }
             });
+            await page.goto(base);
+            const homeSelector = page.getByRole("navigation", { name: "Chọn chi nhánh" });
+            const initialBanner = await page.locator("[data-hero-slide]").first().getAttribute("src");
+            await homeSelector.getByRole("button", { name: "Chi nhánh 2" }).click();
+            await page.getByRole("status").filter({ hasText: "Chi nhánh 2 chưa có phòng" }).waitFor();
+            assert.equal(page.url(), base + "/");
+            assert.equal((await homeSelector.locator('[aria-current="true"]').textContent()).trim(), "Chi nhánh 1");
+            assert.equal(await page.locator("[data-hero-slide]").first().getAttribute("src"), initialBanner);
+            await page.screenshot({ path: path.join(artifacts, `toast-${width}.png`) });
+
             await page.goto(base + "/chi-nhanh/2/rooms");
             await page.getByRole("heading", { name: "Chưa có phòng để đặt" }).waitFor();
             const selector = page.getByRole("navigation", { name: "Chọn chi nhánh" });
@@ -81,7 +91,7 @@ async function api(page, url, body, method = body ? "POST" : "GET") {
             await context.close();
         }
 
-        const context = await browser.newContext({ viewport: { width: 1440, height: 1000 } });
+        const context = await browser.newContext({ viewport: { width: 1440, height: 1000 }, reducedMotion: "reduce" });
         await context.route("https://fonts.googleapis.com/**", (route) => route.fulfill({ contentType: "text/css", body: "" }));
         const one = await context.newPage();
         await login(one);
@@ -102,6 +112,66 @@ async function api(page, url, body, method = body ? "POST" : "GET") {
         assert.equal(room.slug, "pink", "Slugs are independent across branches");
         assert.equal((await api(one, "/api/admin/rooms")).data.rooms.length, 3);
         assert.equal((await api(two, "/api/admin/rooms")).data.rooms.length, 1);
+
+        const home = await context.newPage();
+        await home.goto(base + "/admin/branches?edit=2");
+        const profile = home.locator("[data-branch-profile-form]");
+        await profile.locator('[name="address"]').fill("123 Đường Vườn Mơ, Cần Thơ");
+        const mapUrl = "https://maps.google.com/?q=Mo+Garden";
+        await profile.locator('[name="map_url"]').fill(mapUrl);
+        await Promise.all([
+            home.waitForURL(/saved=1/),
+            profile.getByRole("button", { name: "Lưu thay đổi" }).click(),
+        ]);
+
+        const roomImagesUrl = `${base}/chi-nhanh/2/api/admin/rooms/${room.id}/images`;
+        const csrf = await two.evaluate(() => window.LANG_HOME.csrf);
+        const images = [];
+        try {
+            for (const [index, filename] of ["pink-illustration.jpg", "white-illustration.jpg"].entries()) {
+                const response = await context.request.post(roomImagesUrl, {
+                    headers: { "X-CSRF-Token": csrf },
+                    multipart: {
+                        image: fs.createReadStream(path.resolve(__dirname, "../public/images", filename)),
+                        caption: `Ảnh chi nhánh 2 số ${index + 1}`,
+                    },
+                });
+                assert.equal(response.status(), 201, await response.text());
+                images.push((await response.json()).image);
+            }
+            await home.goto(base);
+            const selector = home.getByRole("navigation", { name: "Chọn chi nhánh" });
+            const branchTwo = selector.getByRole("button", { name: "Chi nhánh 2" });
+            await branchTwo.focus();
+            await home.keyboard.press("Enter");
+            await home.waitForURL(base + "/chi-nhanh/2/");
+            assert.equal((await selector.locator('[aria-current="true"]').textContent()).trim(), "Chi nhánh 2");
+            await home.getByRole("heading", { name: "Mỗi căn phòng, một cảm xúc." }).waitFor();
+            const cards = home.locator("[data-public-room-grid] article");
+            assert.equal(await cards.count(), 1);
+            assert.equal(await cards.first().getByRole("heading", { name: "Phòng CN2" }).count(), 1);
+            const slides = home.locator("[data-hero-slide]");
+            assert.deepEqual(await slides.evaluateAll(nodes => nodes.map(node => node.getAttribute("src"))), images.map(image => image.path));
+            const nextPhoto = home.getByRole("button", { name: "Ảnh tiếp theo" });
+            await nextPhoto.focus();
+            await home.keyboard.press("Enter");
+            assert.equal(await slides.nth(1).getAttribute("aria-hidden"), "false");
+            const location = home.locator("#duong-den-mo");
+            assert.ok((await location.textContent()).includes("123 Đường Vườn Mơ"));
+            assert.equal(await location.getByRole("link", { name: /Chỉ đường đến Mơ/ }).getAttribute("href"), mapUrl);
+            assert.equal(await location.locator("[data-home-map]").count(), 0);
+            await home.screenshot({ path: path.join(artifacts, "home-branch2.png"), fullPage: true });
+            await selector.getByRole("link", { name: "Chi nhánh 1" }).click();
+            await home.waitForURL(base + "/");
+        } finally {
+            for (const image of images) {
+                const response = await context.request.delete(`${roomImagesUrl}/${image.id}`, {
+                    headers: { "X-CSRF-Token": csrf },
+                });
+                assert.equal(response.status(), 200, await response.text());
+            }
+            await home.close();
+        }
 
         const booking = await api(two, "/api/admin/bookings", {
             roomId: room.id, packageId: room.packages[0].id,
