@@ -348,8 +348,15 @@ html:has(.hr-personnel-dialog[open]) {
 }
 
 .admin-sidebar {
+    --admin-sidebar-scroll-thumb: transparent;
     scrollbar-width: thin;
-    scrollbar-color: #b7a18d transparent;
+    scrollbar-color: var(--admin-sidebar-scroll-thumb) transparent;
+}
+
+@media (hover: hover) {
+    .admin-sidebar:hover {
+        --admin-sidebar-scroll-thumb: #b7a18d;
+    }
 }
 
 @supports selector(::-webkit-scrollbar) {
@@ -368,11 +375,13 @@ html:has(.hr-personnel-dialog[open]) {
 
     .admin-sidebar::-webkit-scrollbar-thumb {
         @apply rounded-full;
-        background-color: #b7a18d;
+        background-color: var(--admin-sidebar-scroll-thumb);
     }
 
-    .admin-sidebar::-webkit-scrollbar-thumb:hover {
-        background-color: #8c725c;
+    @media (hover: hover) {
+        .admin-sidebar:hover::-webkit-scrollbar-thumb:hover {
+            background-color: #8c725c;
+        }
     }
 
     .admin-sidebar::-webkit-scrollbar-button {
