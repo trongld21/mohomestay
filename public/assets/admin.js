@@ -129,39 +129,44 @@
             }
             bookings = data.bookings;
             const roomNames = [...new Set(bookings.map((item) => item.room_name))];
+            one('#booking-range-popup:popover-open', bookingPanel)?.hidePopover();
             bookingPanel.innerHTML = `
               <section class="admin-booking-panel" aria-labelledby="booking-list-title">
                   <div class="admin-table-heading"><div><h2 id="booking-list-title">Danh sách đặt phòng <span class="admin-count">${bookings.length}</span></h2></div><span>${bookings.length} đơn</span></div>
                   <div class="admin-filters">
                       <label class="admin-search">Tìm đặt phòng<input type="search" data-booking-search placeholder="Tên không dấu, một phần SĐT, mã đơn, tên phòng…" value="${esc(bookingFilters.query)}"></label>
-                      <label>Phòng<select data-booking-room><option value="all">Tất cả phòng</option>${roomNames.map((name) => `<option value="${esc(name)}">${esc(name)}</option>`).join("")}</select></label>
-                      <label>Trạng thái<select data-booking-status><option value="all">Tất cả trạng thái</option>${Object.entries(
-                          statusNames,
-                      )
-                          .map(([value, label]) => `<option value="${value}">${label}</option>`)
-                          .join("")}</select></label>
-                      <button type="button" data-booking-refresh class="inline-flex size-11 shrink-0 items-center justify-center rounded-lg border border-[#d2bda7] bg-white text-[#70432c] enabled:hover:bg-[#eee4d6] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#79543e] disabled:cursor-wait disabled:opacity-50" aria-label="Làm mới danh sách đặt phòng" title="Làm mới danh sách đặt phòng">${icon("refresh")}</button>
-                  </div>
-                  <div class="flex flex-wrap items-center gap-3 border-t border-stone-100 px-5 py-4">
-                      <button type="button" data-range-open class="button outline small gap-2" aria-haspopup="dialog">${icon('calendar')} <span data-range-label>Khoảng ngày lưu trú</span></button>
-                      <button type="button" data-range-clear class="button outline small">Bỏ lọc ngày</button>
-                      <label class="flex items-center gap-2 text-sm"><input type="checkbox" data-show-finished ${bookingFilters.showFinished ? 'checked' : ''}> Hiện cả đơn đã xong</label>
-                      <span data-filter-count class="text-sm text-stone-600" aria-live="polite"></span>
-                  </div>
-                  <dialog data-range-dialog aria-labelledby="booking-range-title" class="m-auto max-h-[90dvh] w-[calc(100%-2rem)] max-w-2xl overflow-auto rounded-2xl border border-stone-200 bg-white p-5 text-stone-800 shadow-xl backdrop:bg-black/40">
-                      <h3 id="booking-range-title" class="text-lg font-semibold">Chọn khoảng ngày lưu trú</h3>
-                      <p data-range-selection class="my-3 text-sm" aria-live="polite"></p>
-                      <div class="flex items-center justify-between gap-3">
-                          <button type="button" data-range-prev class="button outline small" aria-label="Tháng trước">←</button>
-                          <span class="text-sm text-stone-500">Chọn ngày bắt đầu rồi ngày kết thúc</span>
-                          <button type="button" data-range-next class="button outline small" aria-label="Tháng sau">→</button>
+                      <div class="booking-filter-fields">
+                          <label>Phòng<select data-booking-room><option value="all">Tất cả phòng</option>${roomNames.map((name) => `<option value="${esc(name)}">${esc(name)}</option>`).join("")}</select></label>
+                          <label>Trạng thái<select data-booking-status><option value="all">Tất cả trạng thái</option>${Object.entries(statusNames)
+                              .map(([value, label]) => `<option value="${value}">${label}</option>`)
+                              .join("")}</select></label>
+                          <div class="booking-date-filter">
+                              <span class="col-span-full text-xs text-[#736b61]">Ngày lưu trú</span>
+                              <button type="button" data-range-open class="booking-date-filter-button"
+                                  popovertarget="booking-range-popup" aria-controls="booking-range-popup" aria-haspopup="dialog" aria-expanded="false">
+                                  ${icon('calendar')}<span data-range-label>Chọn khoảng ngày</span>
+                              </button>
+                              <button type="button" data-booking-refresh class="inline-flex size-11 shrink-0 items-center justify-center rounded-lg border border-[#d2bda7] bg-white text-[#70432c] enabled:hover:bg-[#eee4d6] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#79543e] disabled:cursor-wait disabled:opacity-50" aria-label="Làm mới danh sách đặt phòng" title="Làm mới danh sách đặt phòng">${icon("refresh")}</button>
+                          </div>
                       </div>
-                      <div data-range-months class="my-4 grid gap-5 sm:grid-cols-2"></div>
-                      <div class="flex flex-wrap justify-between gap-3 border-t border-stone-200 pt-4">
-                          <button type="button" data-range-today class="button outline small">Hôm nay</button>
-                          <div class="flex gap-2"><button type="button" data-range-cancel class="button outline small">Bỏ qua</button><button type="button" data-range-apply class="button small">Áp dụng</button></div>
+                  </div>
+                  <div class="flex flex-wrap items-center gap-x-4 border-t border-stone-100 px-4 py-1 lg:px-6">
+                      <label class="inline-flex min-h-11 items-center gap-2 text-sm"><input type="checkbox" data-show-finished ${bookingFilters.showFinished ? 'checked' : ''}> Hiện cả đơn đã xong</label>
+                      <button type="button" data-range-clear class="min-h-11 rounded-md px-2 text-sm font-medium text-[#70432c] hover:bg-[#f5efe7] focus-visible:outline-2 focus-visible:outline-[#79543e]" hidden>Bỏ lọc ngày</button>
+                      <span data-filter-count class="ml-auto py-2 text-sm tabular-nums text-stone-600" aria-live="polite"></span>
+                  </div>
+                  <div id="booking-range-popup" class="booking-range-popup" popover="auto" role="dialog" aria-labelledby="booking-range-title">
+                      <h3 id="booking-range-title" class="text-lg font-semibold sm:text-xl">Chọn khoảng thời gian</h3>
+                      <p data-range-selection class="sr-only" aria-live="polite"></p>
+                      <div data-range-months class="my-4 grid gap-4 sm:grid-cols-2"></div>
+                      <div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+                          <button type="button" data-range-today class="booking-range-today">Hôm nay</button>
+                          <div class="ml-auto flex gap-2">
+                              <button type="button" data-range-cancel class="booking-range-cancel">Bỏ qua</button>
+                              <button type="button" data-range-apply class="booking-range-apply">Áp dụng</button>
+                          </div>
                       </div>
-                  </dialog>
+                  </div>
                   <div data-booking-results></div>
               </section>`;
             one("[data-booking-room]").value = bookingFilters.room;
@@ -298,77 +303,138 @@
     }
 
     function setupBookingRange() {
-        const dialog = one('[data-range-dialog]');
+        const popup = one('#booking-range-popup');
         const open = one('[data-range-open]');
+        const clear = one('[data-range-clear]');
         const today = new Intl.DateTimeFormat('sv-SE', {timeZone: 'Asia/Ho_Chi_Minh'}).format(new Date());
-        let first = '', last = '', month = new Date(today + 'T12:00:00Z');
+        const weekdays = ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'];
+        let first = '', last = '', months = [];
+        const shiftMonth = (date, offset = 0) => new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth() + offset, 1));
+        const startMonths = () => {
+            const start = shiftMonth(new Date(`${first || today}T12:00:00Z`));
+            const end = last ? shiftMonth(new Date(`${last}T12:00:00Z`)) : start;
+            months = [start, end > start ? end : shiftMonth(start, 1)];
+        };
         const key = date => `${date.getUTCFullYear()}-${String(date.getUTCMonth() + 1).padStart(2, '0')}-${String(date.getUTCDate()).padStart(2, '0')}`;
         const pretty = value => value ? value.split('-').reverse().join('/') : 'Chưa chọn';
         function updateLabel() {
             one('[data-range-label]').textContent = bookingFilters.from
-                ? `${pretty(bookingFilters.from)} – ${pretty(bookingFilters.to)}` : 'Khoảng ngày lưu trú';
+                ? `${pretty(bookingFilters.from)} – ${pretty(bookingFilters.to)}` : 'Chọn khoảng ngày';
+            clear.hidden = !bookingFilters.from;
         }
         function draw() {
             one('[data-range-selection]').textContent = `Từ ${pretty(first)} · Đến ${pretty(last || first)}`;
             one('[data-range-apply]').disabled = !first;
-            one('[data-range-months]').innerHTML = [0, 1].map(offset => {
-                const date = new Date(Date.UTC(month.getUTCFullYear(), month.getUTCMonth() + offset, 1));
+            one('[data-range-months]').innerHTML = months.map((date, index) => {
                 const year = date.getUTCFullYear(), m = date.getUTCMonth();
                 const count = new Date(Date.UTC(year, m + 1, 0)).getUTCDate();
                 const blank = (date.getUTCDay() + 6) % 7;
+                const monthLabel = `Tháng ${m + 1} ${year}`;
+                const arrow = (direction, label, path) => `
+                    <button type="button" class="booking-range-arrow" data-range-month="${index}" data-range-step="${direction}"
+                        aria-label="${label} · ${monthLabel}">
+                        <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                            <path d="${path}" stroke-linecap="round" stroke-linejoin="round" />
+                        </svg>
+                    </button>`;
                 let days = '<span></span>'.repeat(blank);
                 for (let d = 1; d <= count; d++) {
                     const value = key(new Date(Date.UTC(year, m, d)));
                     const selected = value === first || value === last;
                     const inside = first && last && value > first && value < last;
-                    days += `<button type="button" data-range-day="${value}" aria-label="${pretty(value)}" aria-pressed="${selected}" class="min-h-10 rounded-lg text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-800 ${selected ? 'bg-emerald-700 font-semibold text-white' : inside ? 'bg-emerald-50 text-emerald-900 hover:bg-emerald-100' : 'text-stone-800 hover:bg-stone-100'}">${d}</button>`;
+                    days += `<button type="button" class="booking-range-day" data-range-day="${value}" data-range-inside="${inside}"
+                        aria-label="${pretty(value)}" aria-pressed="${selected}" ${value === today ? 'aria-current="date"' : ''}>${d}</button>`;
                 }
-                return `<section><h4 class="mb-3 text-center font-semibold">Tháng ${m + 1} ${year}</h4><div class="grid grid-cols-7 text-center text-xs text-stone-500" aria-hidden="true">${['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'].map(day => `<span class="py-2">${day}</span>`).join('')}</div><div class="grid grid-cols-7 gap-1">${days}</div></section>`;
+                return `<section class="min-w-0 ${index ? 'hidden sm:block' : ''}">
+                    <div class="flex items-center justify-between gap-2 border-b border-[#ede4d9] pb-1">
+                        ${arrow(-1, 'Tháng trước', 'm15 6-6 6 6 6')}
+                        <h4 class="text-center text-sm font-semibold">${monthLabel}</h4>
+                        ${arrow(1, 'Tháng sau', 'm9 6 6 6-6 6')}
+                    </div>
+                    <div class="grid grid-cols-7 text-center text-xs text-[#736b61]" aria-hidden="true">
+                        ${weekdays.map(day => `<span class="py-2.5">${day}</span>`).join('')}
+                    </div>
+                    <div class="grid grid-cols-7 gap-px">${days}</div>
+                </section>`;
             }).join('');
         }
-        open.addEventListener('click', () => {
+        function positionPopup() {
+            const { bottom, right } = open.getBoundingClientRect();
+            const width = document.documentElement.clientWidth;
+            const height = window.visualViewport?.height || window.innerHeight;
+            const popupWidth = Math.min(736, width - 24);
+            popup.style.width = `${popupWidth}px`;
+            popup.style.left = `${Math.max(12, Math.min(right - popupWidth, width - popupWidth - 12))}px`;
+            popup.style.top = `${Math.max(0, bottom + 8)}px`;
+            popup.style.maxHeight = `${Math.max(0, height - bottom - 20)}px`;
+        }
+        let positioning;
+        const closePopup = () => {
+            popup.hidePopover();
+            open.focus({ preventScroll: true });
+        };
+        popup.addEventListener('beforetoggle', event => {
+            open.setAttribute('aria-expanded', String(event.newState === 'open'));
+            if (event.newState === 'closed') {
+                positioning?.abort();
+                return;
+            }
             first = bookingFilters.from;
             last = bookingFilters.to;
-            month = new Date((first || today) + 'T12:00:00Z');
+            startMonths();
             draw();
-            dialog.showModal();
+            if (open.getBoundingClientRect().bottom > innerHeight - 240) {
+                open.scrollIntoView({ block: 'center', behavior: 'instant' });
+            }
+            positionPopup();
+            positioning = new AbortController();
+            const options = { passive: true, signal: positioning.signal };
+            window.addEventListener('scroll', positionPopup, options);
+            window.addEventListener('resize', positionPopup, options);
+            window.visualViewport?.addEventListener('resize', positionPopup, options);
         });
-        dialog.addEventListener('click', event => {
+        popup.addEventListener('click', event => {
+            const arrow = event.target.closest('[data-range-month]');
+            if (arrow) {
+                const index = Number(arrow.dataset.rangeMonth);
+                const step = Number(arrow.dataset.rangeStep);
+                months[index] = shiftMonth(months[index], step);
+                if (months[0] >= months[1]) {
+                    months[1 - index] = shiftMonth(months[index], index === 0 ? 1 : -1);
+                }
+                draw();
+                one(`[data-range-month="${index}"][data-range-step="${step}"]`, popup)?.focus();
+                return;
+            }
             const day = event.target.closest('[data-range-day]');
             if (!day) return;
             const value = day.dataset.rangeDay;
             if (!first || last) { first = value; last = ''; }
             else { last = value < first ? first : value; first = value < first ? value : first; }
             draw();
-            dialog.querySelector(`[data-range-day="${value}"]`)?.focus();
+            popup.querySelector(`[data-range-day="${value}"]`)?.focus();
         });
-        for (const [selector, offset] of [['[data-range-prev]', -1], ['[data-range-next]', 1]]) {
-            one(selector).addEventListener('click', () => {
-                month = new Date(Date.UTC(month.getUTCFullYear(), month.getUTCMonth() + offset, 1));
-                draw();
-            });
-        }
         one('[data-range-today]').addEventListener('click', () => {
             first = last = today;
-            month = new Date(today + 'T12:00:00Z');
+            startMonths();
             draw();
         });
-        one('[data-range-cancel]').addEventListener('click', () => dialog.close());
+        one('[data-range-cancel]').addEventListener('click', closePopup);
         one('[data-range-apply]').addEventListener('click', () => {
             bookingFilters.from = first;
             bookingFilters.to = last || first;
             updateLabel();
             bookingPagination.reset();
             renderBookings();
-            dialog.close();
+            closePopup();
         });
-        one('[data-range-clear]').addEventListener('click', () => {
+        clear.addEventListener('click', () => {
             bookingFilters.from = bookingFilters.to = '';
             updateLabel();
             bookingPagination.reset();
             renderBookings();
+            open.focus();
         });
-        dialog.addEventListener('close', () => open.focus());
         updateLabel();
     }
     function canShowBookingActions() {
@@ -1041,7 +1107,7 @@
     setInterval(() => {
         const active = document.activeElement;
         if (document.hidden || bookingPanel.closest('[data-admin-panel]').hidden
-            || document.querySelector("dialog[open], .ui-dialog-root.is-open")
+            || document.querySelector("dialog[open], .ui-dialog-root.is-open, #booking-range-popup:popover-open")
             || bookingPanel.contains(active) || bookingPanel.getAttribute("aria-busy") === "true") return;
         loadBookings();
     }, 30000);

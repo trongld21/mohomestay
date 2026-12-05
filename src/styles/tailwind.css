@@ -2167,8 +2167,67 @@ html:has(> body.admin-page) {
 .admin-filters .mo-select {
     @apply min-w-40;
 }
+.admin-page .admin-booking-panel > .admin-filters {
+    @apply grid grid-cols-1 items-end gap-2.5 px-4 pb-4 lg:grid-cols-[minmax(12rem,1fr)_minmax(0,2fr)] lg:px-6;
+}
+.admin-page .admin-booking-panel > .admin-filters .admin-search {
+    @apply col-span-full min-w-0 lg:col-span-1;
+}
+.booking-filter-fields {
+    @apply grid min-w-0 grid-cols-2 items-end gap-2.5 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,1.75fr)];
+}
+.booking-filter-fields .mo-select {
+    @apply min-w-0;
+}
+.booking-date-filter {
+    @apply col-span-full grid min-w-0 grid-cols-[minmax(0,1fr)_auto] items-end gap-x-2.5 gap-y-2 md:col-span-1;
+}
+.booking-date-filter-button {
+    @apply flex min-h-11 w-full items-center gap-2 rounded-lg border border-[#ddd5ca] bg-white px-3 py-1 text-left text-[13px] leading-4 text-[#302d29] hover:border-[#bea58d] hover:bg-[#fcf8f2] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#79543e];
+}
+.booking-date-filter-button .admin-icon {
+    @apply text-[#79543e];
+}
+.booking-date-filter-button > span {
+    @apply min-w-0;
+}
+.booking-range-popup {
+    @apply fixed inset-auto m-0 box-border overflow-auto overscroll-contain rounded-2xl border border-[#e5d7c6] bg-[#fffdfa] p-4 text-[#302d29] shadow-xl sm:p-5;
+}
+.booking-range-arrow {
+    @apply grid size-9 shrink-0 place-items-center rounded-lg border border-[#e5d7c6] bg-white text-[#79543e] hover:bg-[#f5ece2] focus-visible:outline-2 focus-visible:outline-[#79543e];
+}
+.booking-range-day {
+    @apply grid min-h-11 min-w-0 place-items-center rounded-lg border border-transparent bg-transparent p-0 text-sm font-medium text-[#302d29] hover:bg-[#f5ece2] focus-visible:outline-2 focus-visible:outline-[#79543e];
+}
+.booking-range-day[aria-current="date"] {
+    @apply border-[#a8876a];
+}
+.booking-range-day[data-range-inside="true"] {
+    @apply bg-[#f4e8db] text-[#624631] hover:bg-[#eedbc6];
+}
+.booking-range-day[aria-pressed="true"] {
+    @apply border-[#79543e] bg-[#79543e] font-semibold text-white hover:bg-[#65432e];
+}
+.booking-range-today,
+.booking-range-cancel,
+.booking-range-apply {
+    @apply min-h-11 rounded-xl border px-3 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#79543e];
+}
+.booking-range-today {
+    @apply border-transparent bg-transparent text-[#79543e] hover:bg-[#f5ece2];
+}
+.booking-range-cancel {
+    @apply border-[#e5d7c6] bg-white text-[#49382c] hover:bg-[#f5ece2];
+}
+.booking-range-apply {
+    @apply border-transparent bg-[#79543e] text-white enabled:hover:bg-[#65432e] disabled:cursor-not-allowed disabled:opacity-50;
+}
 .admin-page .mo-select-trigger {
     @apply min-h-11 rounded-lg border-[#ddd5ca] bg-white text-sm;
+}
+.admin-page .booking-filter-fields .mo-select-trigger {
+    @apply max-[359px]:gap-1 max-[359px]:px-2 max-[359px]:text-xs;
 }
 .admin-room-filters {
     @apply mb-6 rounded-xl border border-[#e8e2d9] bg-white p-4;
