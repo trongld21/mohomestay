@@ -2192,7 +2192,7 @@ html:has(> body.admin-page) {
     @apply min-w-0;
 }
 .booking-range-popup {
-    @apply fixed inset-auto m-0 box-border overflow-auto overscroll-contain rounded-2xl border border-[#e5d7c6] bg-[#fffdfa] p-4 text-[#302d29] shadow-xl sm:p-5;
+    @apply absolute inset-auto m-0 box-border overflow-auto overscroll-contain rounded-2xl border border-[#e5d7c6] bg-[#fffdfa] p-4 text-[#302d29] shadow-xl sm:p-5;
 }
 .booking-range-arrow {
     @apply grid size-9 shrink-0 place-items-center rounded-lg border border-[#e5d7c6] bg-white text-[#79543e] hover:bg-[#f5ece2] focus-visible:outline-2 focus-visible:outline-[#79543e];

@@ -365,7 +365,7 @@
             const popupWidth = Math.min(736, width - 24);
             popup.style.width = `${popupWidth}px`;
             popup.style.left = `${Math.max(12, Math.min(right - popupWidth, width - popupWidth - 12))}px`;
-            popup.style.top = `${Math.max(0, bottom + 8)}px`;
+            popup.style.top = `${window.scrollY + bottom + 8}px`;
             popup.style.maxHeight = `${Math.max(0, height - bottom - 20)}px`;
         }
         let positioning;
@@ -389,7 +389,6 @@
             positionPopup();
             positioning = new AbortController();
             const options = { passive: true, signal: positioning.signal };
-            window.addEventListener('scroll', positionPopup, options);
             window.addEventListener('resize', positionPopup, options);
             window.visualViewport?.addEventListener('resize', positionPopup, options);
         });
