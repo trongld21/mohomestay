@@ -146,7 +146,7 @@
                       </label>
                       <div class="booking-filter-fields">
                           <label>Phòng<select data-booking-room><option value="all">Tất cả phòng</option>${roomNames.map((name) => `<option value="${esc(name)}">${esc(name)}</option>`).join("")}</select></label>
-                          <label>Trạng thái<select data-booking-status><option value="all">Tất cả trạng thái</option>${Object.entries(statusNames)
+                          <label>Trạng thái<select data-booking-status><option value="all">Tất cả trạng thái</option><option value="PAID">${paymentNames.PAID}</option>${Object.entries(statusNames)
                               .map(([value, label]) => `<option value="${value}">${label}</option>`)
                               .join("")}</select></label>
                           <div class="booking-date-filter">

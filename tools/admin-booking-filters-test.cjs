@@ -8,6 +8,16 @@ assert.equal(matches({...stay, check_in: '2026-10-23 17:00:00', check_out: '2026
 assert.equal(matches({...stay, status: 'CHECKED_OUT'}, filters), false, 'Completed stays hidden');
 assert.equal(matches({...stay, status: 'CHECKED_OUT'}, {...filters, showFinished: true}), true, 'History remains available');
 assert.equal(matches({...stay, status: 'CHECKED_OUT'}, {...filters, status: 'CHECKED_OUT'}), true, 'Explicit status filter can retrieve finished stays');
+const paid = { ...filters, status: 'PAID' };
+for (const status of ['CONFIRMED', 'CHECKED_IN', 'CHECKED_OUT']) {
+    assert.equal(matches({ ...stay, status }, paid), true, 'Paid filter matches across stay statuses');
+}
+for (const payment_status of ['UNPAID', 'PENDING', 'FAILED', 'REFUNDED']) {
+    assert.equal(matches({ ...stay, payment_status }, paid), false, 'Only paid bookings match');
+}
+assert.equal(matches(stay, { ...paid, room: 'Pink' }), false, 'Paid filter combines with room');
+assert.equal(matches(stay, { ...paid, query: 'khongkhop' }), false, 'Paid filter combines with search');
+assert.equal(matches(stay, { ...paid, from: '2026-10-24', to: '2026-10-24' }), false, 'Paid filter combines with dates');
 assert.equal(isFinished({...stay, status: 'CANCELLED'}), true, 'Cancelled stays belong to hidden history');
 assert.equal(matches({...stay, status: 'EXPIRED', payment_status: 'PENDING'}, filters), false, 'Expired unpaid holds must not remain in the pending list');
 assert.equal(matches({...stay, status: 'EXPIRED', payment_status: 'PENDING'}, {...filters, showFinished: true}), true, 'Expired requests remain available in history');

@@ -26,7 +26,11 @@
     }
     function matches(item, filters) {
         if (!filters.showFinished && filters.status === 'all' && isFinished(item)) return false;
-        if (filters.status !== 'all' && item.status !== filters.status) return false;
+        if (filters.status === 'PAID') {
+            if (item.payment_status !== 'PAID') return false;
+        } else if (filters.status !== 'all' && item.status !== filters.status) {
+            return false;
+        }
         if (filters.room !== 'all' && item.room_name !== filters.room) return false;
         if (!matchesSearch(item, filters.query)) return false;
         // Include any stay overlapping the selected Vietnam calendar days, with exclusive checkout.
