@@ -70,6 +70,10 @@ function render_admin_icons(): void
             <path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-7" />
             <path d="M9 21v-6a2 2 0 0 1 2 -2h2a2 2 0 0 1 2 2v6" />
         </symbol>
+        <symbol id="admin-icon-settings" viewBox="0 0 24 24">
+            <path d="M10 3h4l.6 2.5 2 .9 2.2-1.3 2 3.5-1.8 1.8v2.4l1.8 1.8-2 3.5-2.2-1.3-2 .9-.6 2.5h-4l-.6-2.5-2-.9-2.2 1.3-2-3.5L5 12.8v-2.4L3.2 8.6l2-3.5 2.2 1.3 2-.9Z" />
+            <circle cx="12" cy="11.6" r="3" />
+        </symbol>
         <symbol id="admin-icon-calendar" viewBox="0 0 24 24">
             <rect x="3" y="5" width="18" height="16" rx="2" />
             <path d="M16 3v4M8 3v4M3 11h18M8 15h2m4 0h2m-8 3h2" />

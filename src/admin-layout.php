@@ -10,21 +10,36 @@ function render_admin_branch_switcher(array $account): void
     <details class="branch-switcher" data-branch-switcher>
         <summary class="branch-switcher-trigger" aria-label="Chọn chi nhánh · <?= e(branch_label()) ?>">
             <span class="branch-switcher-icon"><?= admin_icon('home') ?></span>
-            <span class="min-w-0 flex-1"><strong class="block text-sm font-semibold">Mơ Home</strong><span class="mt-1 block break-words text-xs text-[#79543e]"><?= e(branch_label()) ?></span></span>
-            <svg class="branch-switcher-chevron" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="m6 9 6 6 6-6"/></svg>
+            <span class="min-w-0 flex-1 border-l border-[#dac9b7] pl-2.5">
+                <strong class="block text-sm leading-5 font-bold">Mơ Home</strong>
+                <span class="mt-0.5 block text-xs leading-4 wrap-anywhere text-[#79543e]"><?= e(branch_label()) ?></span>
+            </span>
+            <svg class="branch-switcher-chevron" aria-hidden="true" viewBox="0 0 24 24" fill="none"
+                stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="m6 9 6 6 6-6" />
+            </svg>
         </summary>
         <nav class="branch-switcher-menu" aria-label="Chọn chi nhánh">
-            <p class="px-3 pb-2 pt-1 text-xs font-semibold uppercase tracking-wider text-[#82705e]">Chọn không gian quản lý</p>
-            <?php foreach ($ids as $id): ?>
-                <a class="branch-switcher-option" data-branch-switch href="<?= e(branch_url('/admin', $id)) ?>" <?= branch_id() === $id ? 'aria-current="true"' : '' ?>>
-                    <span class="branch-switcher-code">CN<?= str_pad((string)$id, 2, '0', STR_PAD_LEFT) ?></span>
-                    <span class="min-w-0 flex-1 break-words"><?= e(branch_label($id)) ?></span>
-                    <?php if (branch_id() === $id): ?><?= admin_icon('check') ?><?php endif ?>
-                </a>
-            <?php endforeach ?>
-            <?php if ($account['root']): ?>
-                <a class="branch-switcher-manage" href="/admin/branches"><?= admin_icon('home') ?><span>Quản lý chi nhánh</span></a>
-            <?php endif ?>
+            <p class="m-0 rounded-t-[15px] bg-[#f7f1e9] px-2.5 py-3 text-[9px] font-bold uppercase tracking-[.07em] text-[#624631]">
+                Chọn không gian quản lý
+            </p>
+            <div class="grid gap-1 p-2">
+                <?php foreach ($ids as $id): ?>
+                    <a class="branch-switcher-option" data-branch-switch href="<?= e(branch_url('/admin', $id)) ?>"
+                        <?= branch_id() === $id ? 'aria-current="true"' : '' ?>>
+                        <?= admin_icon('home') ?>
+                        <span class="min-w-0 flex-1 wrap-anywhere"><?= e(branch_label($id)) ?></span>
+                        <?php if (branch_id() === $id): ?><?= admin_icon('check') ?><?php endif ?>
+                    </a>
+                <?php endforeach ?>
+                <?php if ($account['root']): ?>
+                    <div class="mt-1 border-t border-[#e5d7c6] pt-2">
+                        <a class="branch-switcher-manage" href="/admin/branches">
+                            <?= admin_icon('settings') ?><span>Quản lý chi nhánh</span>
+                        </a>
+                    </div>
+                <?php endif ?>
+            </div>
         </nav>
     </details>
     <?php

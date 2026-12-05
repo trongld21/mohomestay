@@ -11,19 +11,19 @@
     @apply relative min-w-0;
 }
 .branch-switcher-trigger {
-    @apply flex min-h-16 cursor-pointer list-none items-center gap-3 rounded-xl border border-[#e5d7c6] bg-white p-3 text-[#49382c];
+    @apply flex min-h-16 cursor-pointer list-none items-center gap-2 rounded-2xl border border-[#c8af98] bg-[#fffdfa] px-3 py-2.5 text-[#35251b] shadow-[0_2px_5px_#49382c0d];
 }
 .branch-switcher-trigger::-webkit-details-marker {
     @apply hidden;
 }
 .branch-switcher-trigger:hover {
-    @apply border-[#cdb498] bg-[#fffaf2];
+    @apply border-[#a8876a] bg-[#faf4ec];
 }
 .branch-switcher-trigger:focus-visible {
     @apply outline-2 outline-offset-2 outline-[#79543e];
 }
 .branch-switcher-icon {
-    @apply flex size-10 shrink-0 items-center justify-center rounded-xl bg-[#f5eee5] text-[#79543e];
+    @apply flex size-10 shrink-0 items-center justify-center rounded-xl bg-[#f3e9de] text-[#79543e];
 }
 .branch-switcher-chevron {
     @apply size-4 shrink-0 text-[#79543e];
@@ -32,27 +32,32 @@
     @apply rotate-180;
 }
 .branch-switcher-menu {
-    @apply absolute inset-x-0 top-full z-40 mt-2 grid gap-1 rounded-xl border border-[#e5d7c6] bg-[#fffdf9] p-2 shadow-lg;
+    @apply absolute inset-x-0 top-full z-40 mt-2 rounded-2xl border border-[#dacbbd] bg-[#fffdfa] shadow-[0_8px_18px_#49382c24];
 }
 .branch-switcher-menu .branch-switcher-option,
 .branch-switcher-menu .branch-switcher-manage {
-    @apply flex min-h-11 items-center gap-3 rounded-lg px-3 py-3 text-sm font-medium text-[#49382c];
+    @apply flex min-h-11 items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-semibold text-[#35251b];
 }
-.branch-switcher-menu .branch-switcher-option:hover,
-.branch-switcher-menu .branch-switcher-manage:hover {
-    @apply bg-[#f1e6d8];
+.branch-switcher-menu .admin-icon {
+    @apply size-[18px] text-[#79543e];
+}
+.branch-switcher-menu .branch-switcher-option:hover {
+    @apply bg-[#f7f1e9];
 }
 .branch-switcher-menu .branch-switcher-option[aria-current="true"] {
     @apply bg-[#79543e] text-white;
 }
+.branch-switcher-menu .branch-switcher-option[aria-current="true"]:hover {
+    @apply bg-[#65432e];
+}
+.branch-switcher-menu .branch-switcher-option[aria-current="true"] .admin-icon {
+    @apply text-white;
+}
 .branch-switcher-menu a:focus-visible {
     @apply outline-2 outline-offset-2 outline-[#79543e];
 }
-.branch-switcher-code {
-    @apply shrink-0 text-[10px] font-semibold tracking-wider opacity-80;
-}
 .branch-switcher-menu .branch-switcher-manage {
-    @apply mt-1 border-t border-[#e5d7c6] pt-3 text-[#79543e];
+    @apply gap-2 bg-[#f7f1e9] px-2.5 text-[13px] hover:bg-[#f0e4d6];
 }
 .branch-management h1 {
     @apply mt-3 text-2xl font-semibold sm:text-3xl;
