@@ -158,7 +158,7 @@
                   <div id="booking-range-popup" class="booking-range-popup" popover="auto" role="dialog" aria-labelledby="booking-range-title">
                       <h3 id="booking-range-title" class="text-lg font-semibold sm:text-xl">Chọn khoảng thời gian</h3>
                       <p data-range-selection class="sr-only" aria-live="polite"></p>
-                      <div data-range-months class="my-4 grid gap-4 sm:grid-cols-2"></div>
+                      <div data-range-months class="my-3 grid gap-3 sm:grid-cols-2"></div>
                       <div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
                           <button type="button" data-range-today class="booking-range-today">Hôm nay</button>
                           <div class="ml-auto flex gap-2">
@@ -168,6 +168,7 @@
                       </div>
                   </div>
                   <div data-booking-results></div>
+                  <div data-range-scroll-space aria-hidden="true" hidden></div>
               </section>`;
             one("[data-booking-room]").value = bookingFilters.room;
             if (!one("[data-booking-room]").value)
@@ -306,6 +307,7 @@
         const popup = one('#booking-range-popup');
         const open = one('[data-range-open]');
         const clear = one('[data-range-clear]');
+        const scrollSpace = one('[data-range-scroll-space]', bookingPanel);
         const today = new Intl.DateTimeFormat('sv-SE', {timeZone: 'Asia/Ho_Chi_Minh'}).format(new Date());
         const weekdays = ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'];
         let first = '', last = '', months = [];
@@ -352,7 +354,7 @@
                         ${arrow(1, 'Tháng sau', 'm9 6 6 6-6 6')}
                     </div>
                     <div class="grid grid-cols-7 text-center text-xs text-[#736b61]" aria-hidden="true">
-                        ${weekdays.map(day => `<span class="py-2.5">${day}</span>`).join('')}
+                        ${weekdays.map(day => `<span class="py-2">${day}</span>`).join('')}
                     </div>
                     <div class="grid grid-cols-7 gap-px">${days}</div>
                 </section>`;
@@ -361,13 +363,16 @@
         function positionPopup() {
             const { bottom, right } = open.getBoundingClientRect();
             const width = document.documentElement.clientWidth;
-            const height = window.visualViewport?.height || window.innerHeight;
-            const popupWidth = Math.min(736, width - 24);
+            const popupWidth = Math.min(696, width - 24);
             popup.style.width = `${popupWidth}px`;
             popup.style.left = `${Math.max(12, Math.min(right - popupWidth, width - popupWidth - 12))}px`;
             popup.style.top = `${window.scrollY + bottom + 8}px`;
-            popup.style.maxHeight = `${Math.max(0, height - bottom - 20)}px`;
         }
+        const resizePopup = new ResizeObserver(() => {
+            const bottom = popup.getBoundingClientRect().bottom;
+            const end = scrollSpace.getBoundingClientRect().top;
+            scrollSpace.style.height = `${Math.max(0, Math.ceil(bottom + 12 - end))}px`;
+        });
         let positioning;
         const closePopup = () => {
             popup.hidePopover();
@@ -377,16 +382,18 @@
             open.setAttribute('aria-expanded', String(event.newState === 'open'));
             if (event.newState === 'closed') {
                 positioning?.abort();
+                resizePopup.disconnect();
+                scrollSpace.hidden = true;
                 return;
             }
             first = bookingFilters.from;
             last = bookingFilters.to;
             startMonths();
             draw();
-            if (open.getBoundingClientRect().bottom > innerHeight - 240) {
-                open.scrollIntoView({ block: 'center', behavior: 'instant' });
-            }
             positionPopup();
+            scrollSpace.hidden = false;
+            scrollSpace.style.height = '0px';
+            resizePopup.observe(popup);
             positioning = new AbortController();
             const options = { passive: true, signal: positioning.signal };
             window.addEventListener('resize', positionPopup, options);
