@@ -134,7 +134,16 @@
               <section class="admin-booking-panel" aria-labelledby="booking-list-title">
                   <div class="admin-table-heading"><div><h2 id="booking-list-title">Danh sách đặt phòng <span class="admin-count">${bookings.length}</span></h2></div><span>${bookings.length} đơn</span></div>
                   <div class="admin-filters">
-                      <label class="admin-search">Tìm đặt phòng<input type="search" data-booking-search placeholder="Tên không dấu, một phần SĐT, mã đơn, tên phòng…" value="${esc(bookingFilters.query)}"></label>
+                      <label class="admin-search relative">
+                          <span class="sr-only">Tìm đặt phòng</span>
+                          <svg class="pointer-events-none absolute top-1/2 left-3 size-5 -translate-y-1/2 text-[#79543e]" aria-hidden="true"
+                              viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round">
+                              <circle cx="10.5" cy="10.5" r="6.5" />
+                              <path d="m16 16 4 4" />
+                          </svg>
+                          <input type="search" data-booking-search placeholder="Tìm đặt phòng theo tên, SĐT, mã đơn, tên phòng…"
+                              value="${esc(bookingFilters.query)}">
+                      </label>
                       <div class="booking-filter-fields">
                           <label>Phòng<select data-booking-room><option value="all">Tất cả phòng</option>${roomNames.map((name) => `<option value="${esc(name)}">${esc(name)}</option>`).join("")}</select></label>
                           <label>Trạng thái<select data-booking-status><option value="all">Tất cả trạng thái</option>${Object.entries(statusNames)
@@ -142,11 +151,15 @@
                               .join("")}</select></label>
                           <div class="booking-date-filter">
                               <span class="col-span-full text-xs text-[#736b61]">Ngày lưu trú</span>
-                              <button type="button" data-range-open class="booking-date-filter-button"
+                              <button type="button" data-range-open class="group booking-date-filter-button"
                                   popovertarget="booking-range-popup" aria-controls="booking-range-popup" aria-haspopup="dialog" aria-expanded="false">
                                   ${icon('calendar')}<span data-range-label>Chọn khoảng ngày</span>
+                                  <svg class="ml-auto size-4 shrink-0 text-[#79543e] group-aria-expanded:rotate-180" aria-hidden="true"
+                                      viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                                      <path d="m6 9 6 6 6-6" />
+                                  </svg>
                               </button>
-                              <button type="button" data-booking-refresh class="inline-flex size-11 shrink-0 items-center justify-center rounded-lg border border-[#d2bda7] bg-white text-[#70432c] enabled:hover:bg-[#eee4d6] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#79543e] disabled:cursor-wait disabled:opacity-50" aria-label="Làm mới danh sách đặt phòng" title="Làm mới danh sách đặt phòng">${icon("refresh")}</button>
+                              <button type="button" data-booking-refresh class="inline-flex size-11 shrink-0 items-center justify-center text-[#70432c] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#79543e] disabled:cursor-wait disabled:opacity-50" aria-label="Làm mới danh sách đặt phòng" title="Làm mới danh sách đặt phòng">${icon("refresh")}</button>
                           </div>
                       </div>
                   </div>

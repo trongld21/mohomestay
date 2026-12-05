@@ -2173,6 +2173,12 @@ html:has(> body.admin-page) {
 .admin-page .admin-booking-panel > .admin-filters .admin-search {
     @apply col-span-full min-w-0 lg:col-span-1;
 }
+.admin-filters .admin-search [data-booking-search] {
+    @apply pl-10 placeholder:text-[#7d6d61];
+}
+.admin-page .admin-booking-panel .admin-filters :is([data-booking-search], .mo-select-trigger, .booking-date-filter-button, [data-booking-refresh]) {
+    @apply rounded-lg border border-[#ddd5ca] bg-white enabled:hover:border-[#bea58d] enabled:hover:bg-[#fcf8f2];
+}
 .booking-filter-fields {
     @apply grid min-w-0 grid-cols-2 items-end gap-2.5 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,1.75fr)];
 }
@@ -2183,7 +2189,7 @@ html:has(> body.admin-page) {
     @apply col-span-full grid min-w-0 grid-cols-[minmax(0,1fr)_auto] items-end gap-x-2.5 gap-y-2 md:col-span-1;
 }
 .booking-date-filter-button {
-    @apply flex min-h-11 w-full items-center gap-2 rounded-lg border border-[#ddd5ca] bg-white px-3 py-1 text-left text-[13px] leading-4 text-[#302d29] hover:border-[#bea58d] hover:bg-[#fcf8f2] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#79543e];
+    @apply flex min-h-11 w-full items-center gap-2 px-3 py-1 text-left text-[13px] leading-4 text-[#302d29] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#79543e];
 }
 .booking-date-filter-button .admin-icon {
     @apply text-[#79543e];
@@ -2257,6 +2263,10 @@ html:has(> body.admin-page) {
 
     :is(.admin-table-scroll, .admin-booking-panel .admin-filters .mo-select-list)::-webkit-scrollbar-track {
         @apply bg-transparent;
+    }
+
+    .admin-booking-panel .admin-filters .mo-select-list::-webkit-scrollbar-track {
+        @apply my-2;
     }
 
     :is(.admin-table-scroll, .admin-booking-panel .admin-filters .mo-select-list)::-webkit-scrollbar-thumb {
