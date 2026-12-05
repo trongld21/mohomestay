@@ -2179,6 +2179,39 @@ html:has(> body.admin-page) {
 .admin-table-scroll {
     @apply overflow-x-auto;
 }
+
+:is(.admin-table-scroll, .admin-booking-panel .admin-filters .mo-select-list) {
+    scrollbar-width: thin;
+    scrollbar-color: #b7a18d transparent;
+}
+
+@supports selector(::-webkit-scrollbar) {
+    :is(.admin-table-scroll, .admin-booking-panel .admin-filters .mo-select-list) {
+        scrollbar-width: auto;
+        scrollbar-color: auto;
+    }
+
+    :is(.admin-table-scroll, .admin-booking-panel .admin-filters .mo-select-list)::-webkit-scrollbar {
+        width: 5px;
+        height: 5px;
+    }
+
+    :is(.admin-table-scroll, .admin-booking-panel .admin-filters .mo-select-list)::-webkit-scrollbar-track {
+        @apply bg-transparent;
+    }
+
+    :is(.admin-table-scroll, .admin-booking-panel .admin-filters .mo-select-list)::-webkit-scrollbar-thumb {
+        @apply rounded-full bg-[#b7a18d];
+    }
+
+    :is(.admin-table-scroll, .admin-booking-panel .admin-filters .mo-select-list)::-webkit-scrollbar-thumb:hover {
+        @apply bg-[#8c725c];
+    }
+
+    :is(.admin-table-scroll, .admin-booking-panel .admin-filters .mo-select-list)::-webkit-scrollbar-button {
+        @apply hidden size-0;
+    }
+}
 .admin-booking-table {
     @apply w-full min-w-[780px] border-collapse text-left text-sm tabular-nums;
 }
