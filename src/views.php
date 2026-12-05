@@ -133,6 +133,10 @@ function render_page(string $title, callable $content, array $options = []): nev
             <main id="main"><?php
                 if (branch_id() === 2 && in_array($adminPath, ['/', '/rooms', '/calendar', '/bookings'], true) && !rooms()) {
                     render_branch_empty();
+                    if ($adminPath === '/') {
+                        require_once APP_ROOT . '/src/home-location-view.php';
+                        render_home_location();
+                    }
                 } else {
                     $content();
                 }

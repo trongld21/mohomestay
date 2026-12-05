@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-function home_location_map_config(): array
+function home_location_map_config(string $directionsUrl = ''): ?array
 {
     $latitude = filter_var(env_value('HOME_MAP_LATITUDE', ''), FILTER_VALIDATE_FLOAT);
     $longitude = filter_var(env_value('HOME_MAP_LONGITUDE', ''), FILTER_VALIDATE_FLOAT);
@@ -10,11 +10,16 @@ function home_location_map_config(): array
         && $latitude >= -90 && $latitude <= 90
         && $longitude >= -180 && $longitude <= 180;
 
-    return [
-        // Destination pin from the user's Maps link: NipUCnPJHmJeBgxA6.
-        'latitude' => $validCoordinates ? $latitude : 10.024753,
-        'longitude' => $validCoordinates ? $longitude : 105.7551832,
-    ];
+    if ($validCoordinates) {
+        return ['latitude' => $latitude, 'longitude' => $longitude];
+    }
+    if (branch_id() === 2 && $directionsUrl === default_branch_profiles()[2]['map_url']) {
+        return ['latitude' => 10.021034, 'longitude' => 105.759618];
+    }
+    if (branch_id() === 1 && $directionsUrl === '') {
+        return ['latitude' => 10.024753, 'longitude' => 105.7551832];
+    }
+    return null;
 }
 
 function render_home_location(): void
@@ -25,8 +30,8 @@ function render_home_location(): void
     $phone = $profile['phone'];
     $phoneUri = preg_replace('/[^+0-9]/', '', $phone);
     $directionsUrl = $profile['map_url'];
-    $map = branch_id() === 1 && $directionsUrl === '' ? home_location_map_config() : null;
-    if ($map !== null) {
+    $map = home_location_map_config($directionsUrl);
+    if ($directionsUrl === '' && $map !== null) {
         $destination = rawurlencode($map['latitude'] . ',' . $map['longitude']);
         $directionsUrl = 'https://www.google.com/maps/dir/?api=1&destination=' . $destination;
     } elseif ($directionsUrl === '' && $address !== '') {

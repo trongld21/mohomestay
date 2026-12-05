@@ -7,7 +7,12 @@ function default_branch_profiles(): array
     $empty = ['address' => '', 'phone' => '', 'email' => '', 'map_url' => '', 'description' => '', 'version' => 0];
     return [
         1 => ['id' => 1, 'name' => 'Chi nhánh 1', 'address' => '82 đường B18, KDC 91B, Ninh Kiều, Cần Thơ', 'phone' => '0357907153'] + $empty,
-        2 => ['id' => 2, 'name' => 'Chi nhánh 2'] + $empty,
+        2 => [
+            'id' => 2,
+            'name' => 'Chi nhánh 2',
+            'address' => '34 Đường số 3, KDC Metro, P.Tân An, Cần Thơ',
+            'map_url' => 'https://maps.app.goo.gl/KezHJVz5iK1mAW8D8',
+        ] + $empty,
     ];
 }
 
