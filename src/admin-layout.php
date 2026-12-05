@@ -37,13 +37,17 @@ function render_admin_navigation(string $path): void
     ?>
     <div class="admin-menu-backdrop" data-admin-menu-backdrop hidden aria-hidden="true"></div>
     <aside id="admin-sidebar" class="admin-sidebar" aria-label="Điều hướng quản trị">
-        <div class="admin-sidebar-heading">
-            <a class="admin-wordmark" href="<?= e(account_home()) ?>">Mơ<span>Home</span><small>KHÔNG GIAN QUẢN LÝ</small></a>
-            <button class="icon-button admin-menu-close" type="button" data-admin-menu-close aria-label="Đóng menu quản trị">
-                <?= admin_icon('x') ?>
-            </button>
+        <div class="mx-3 grid gap-3">
+            <div class="admin-sidebar-heading">
+                <a class="admin-wordmark" href="<?= e(account_home()) ?>">
+                    Mơ<span>Home</span><small>KHÔNG GIAN QUẢN LÝ</small>
+                </a>
+                <button class="icon-button admin-menu-close" type="button" data-admin-menu-close aria-label="Đóng menu quản trị">
+                    <?= admin_icon('x') ?>
+                </button>
+            </div>
+            <?php render_admin_branch_switcher($account); ?>
         </div>
-        <?php render_admin_branch_switcher($account); ?>
         <p class="admin-nav-label">QUẢN LÝ KHÔNG GIAN</p>
         <nav class="admin-navigation" aria-label="Khu vực quản lý">
             <?php if (can_use('bookings.overview')): ?>

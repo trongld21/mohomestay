@@ -8,7 +8,7 @@
 @source "../../public/assets/*.js";
 
 .branch-switcher {
-    @apply relative mx-3 mb-5;
+    @apply relative min-w-0;
 }
 .branch-switcher-trigger {
     @apply flex min-h-16 cursor-pointer list-none items-center gap-3 rounded-xl border border-[#e5d7c6] bg-white p-3 text-[#49382c];
@@ -1957,7 +1957,7 @@ html:has(> body.admin-page) {
     }
 }
 .admin-wordmark {
-    @apply block w-fit text-[28px] italic leading-none text-[#79543e] xl:px-3 xl:text-[38px];
+    @apply block w-fit rounded-sm text-[28px] italic leading-none text-[#79543e] hover:text-[#65432e] xl:text-[38px];
     font-family: Georgia, serif;
 }
 .admin-wordmark span {
