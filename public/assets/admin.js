@@ -1269,7 +1269,10 @@
                 <div class="room-image-preview"><img src="${esc(image.path)}" alt="${esc(image.caption || "Ảnh phòng " + (index + 1))}" draggable="false">${image.isCover ? `<span class="room-image-cover">${icon("crown")} Ảnh bìa</span>` : ""}</div>
                 <div class="room-image-fields">
                     <label>Tên ảnh<input value="${esc(image.caption)}" data-image-caption maxlength="255" placeholder="Chú thích ảnh"></label>
-                    <span class="room-image-save-state">${icon(image.file ? "clock" : "photo")}${image.file ? "Sẽ tải sau khi lưu" : "Đã tải lên"}</span>
+                    <span class="room-image-save-state" data-state="${image.file ? "pending" : "uploaded"}">
+                        ${icon(image.file ? "clock" : "check")}
+                        ${image.file ? "Sẽ tải sau khi lưu" : "Đã tải lên"}
+                    </span>
                     <div class="room-image-card-actions">
                         <button type="button" data-cover-image="${esc(image.key)}" ${image.isCover ? "disabled" : ""}>${icon("crown")} ${image.isCover ? "Đang là ảnh bìa" : "Đặt làm ảnh bìa"}</button>
                         <button type="button" class="size-10 shrink-0" data-edit-image="${esc(image.key)}" aria-label="Chỉnh sửa ảnh" title="Chỉnh sửa ảnh">${icon("pencil")}</button>

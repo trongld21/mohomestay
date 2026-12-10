@@ -1439,17 +1439,19 @@ function render_admin(): void
                     <div class="room-upload-layout">
                         <label class="upload-zone">
                             <input data-image-input type="file" aria-label="Chọn ảnh phòng" accept="image/jpeg,image/png,image/webp" multiple>
-                            <span class="room-upload-symbol"><?= admin_icon('cloud-upload') ?></span>
-                            <strong>Thả ảnh vào đây hoặc chọn từ máy</strong>
-                            <span>Ảnh đầu tiên sẽ hiển thị làm ảnh bìa</span>
+                            <span class="room-upload-symbol" aria-hidden="true"><?= admin_icon('cloud-upload') ?></span>
+                            <strong class="room-upload-title">Thả ảnh vào đây hoặc chọn từ máy</strong>
                             <span class="room-upload-choose"><?= admin_icon('photo') ?> Chọn ảnh</span>
                         </label>
                         <aside class="room-upload-info" aria-label="Thông tin tải ảnh">
-                            <h4>Thông tin tải ảnh</h4>
-                            <div><?= admin_icon('photo') ?><p><strong data-image-pending>0 ảnh chờ lưu</strong><small>Sẽ được tải lên khi bạn lưu phòng</small></p></div>
-                            <div><?= admin_icon('crown') ?><p><strong data-image-cover-count>Chưa có ảnh bìa</strong><small>Ảnh đầu tiên trong danh sách là ảnh bìa</small></p></div>
-                            <div><?= admin_icon('file-description') ?><p><strong>Định dạng hỗ trợ</strong><small>JPEG, PNG, WebP</small></p></div>
-                            <div><?= admin_icon('database') ?><p><strong>Kích thước tối đa</strong><small>Mỗi ảnh không quá 8 MiB · Tối đa 12 ảnh</small></p></div>
+                            <div>
+                                <?= admin_icon('clock') ?>
+                                <p><strong data-image-pending>0 ảnh chờ tải</strong><small>Tải lên khi lưu phòng</small></p>
+                            </div>
+                            <div>
+                                <?= admin_icon('crown') ?>
+                                <p><strong data-image-cover-count>Chưa có ảnh bìa</strong><small>Ảnh đầu tiên là ảnh bìa</small></p>
+                            </div>
                         </aside>
                     </div>
                     <div class="room-images-heading">

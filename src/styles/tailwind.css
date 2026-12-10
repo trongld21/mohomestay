@@ -885,9 +885,16 @@ html:has(.hr-personnel-dialog[open]) {
 
 /* Room detail: image-led layout, quiet cream surfaces and a coffee booking panel. */
 .admin-page .ui-toast-region {
-    @apply fixed bottom-auto left-auto z-[140] flex w-[calc(100%-2rem)] max-w-[31rem] flex-col gap-3;
-    top: max(16px, env(safe-area-inset-top));
-    right: max(16px, env(safe-area-inset-right));
+    --toast-inset: 0.75rem;
+    @apply fixed bottom-auto left-auto z-[140] flex max-w-[24rem] flex-col gap-2 sm:max-w-[20rem] lg:max-w-[22rem];
+    top: max(var(--toast-inset), env(safe-area-inset-top));
+    right: max(var(--toast-inset), env(safe-area-inset-right));
+    width: calc(100% - max(var(--toast-inset), env(safe-area-inset-left)) - max(var(--toast-inset), env(safe-area-inset-right)));
+}
+@media (min-width: 40rem) {
+    .admin-page .ui-toast-region {
+        --toast-inset: 1rem;
+    }
 }
 .admin-page .ui-toast {
     --toast-surface: #fffdf9;
@@ -896,7 +903,7 @@ html:has(.hr-personnel-dialog[open]) {
     --toast-detail: #62574e;
     --toast-icon: #705642;
     --toast-symbol: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.3' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='10.5'/%3E%3Cpath d='M12 11v6m0-10h.01'/%3E%3C/svg%3E");
-    @apply grid grid-cols-[2rem_minmax(0,1fr)_2.75rem] items-center gap-3 rounded-xl border py-3 pr-2 pl-4 sm:grid-cols-[2.5rem_minmax(0,1fr)_2.75rem] sm:gap-4 sm:py-4 sm:pr-3 sm:pl-5;
+    @apply grid grid-cols-[1.5rem_minmax(0,1fr)_2.75rem] items-center gap-x-2 rounded-xl border py-2 pr-1 pl-3 sm:gap-x-2.5 lg:grid-cols-[1.75rem_minmax(0,1fr)_2.75rem];
     background: var(--toast-surface);
     border-color: var(--toast-border);
     color: var(--toast-text);
@@ -927,10 +934,10 @@ html:has(.hr-personnel-dialog[open]) {
     overflow-wrap: anywhere;
 }
 .admin-page .ui-toast strong {
-    @apply block font-sans text-base font-semibold leading-snug empty:hidden sm:text-xl;
+    @apply block font-sans text-[0.9375rem] font-semibold leading-5 empty:hidden;
 }
 .admin-page .ui-toast p {
-    @apply mt-1 mb-0 text-sm leading-snug empty:hidden sm:text-base;
+    @apply mt-0.5 mb-0 text-sm leading-snug empty:hidden;
     color: var(--toast-detail);
 }
 .admin-page .ui-toast__icon {
@@ -946,7 +953,7 @@ html:has(.hr-personnel-dialog[open]) {
 }
 .admin-page .ui-toast button::before {
     content: "";
-    @apply col-start-1 row-start-1 size-[1.125rem] bg-current;
+    @apply col-start-1 row-start-1 size-4 bg-current;
     mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='m4 4 16 16M20 4 4 20'/%3E%3C/svg%3E") center / contain no-repeat;
 }
 .admin-page .ui-toast button:enabled:hover {
@@ -3305,38 +3312,45 @@ html:has(> body.admin-page) {
 }
 /* Room image editor: upload guidance and a preview for every selected image. */
 .room-upload-layout {
-    @apply grid grid-cols-1 items-stretch gap-5 lg:grid-cols-[minmax(0,1fr)_280px];
+    @apply grid grid-cols-1 gap-3 lg:grid-cols-[minmax(0,1fr)_15rem];
 }
 .admin-page .room-upload-layout .upload-zone {
-    @apply relative flex min-h-72 flex-col items-center justify-center gap-3 rounded-xl border border-dashed border-[#a98769] bg-[#fffdf9] px-5 py-8 text-center;
+    @apply grid min-h-0 grid-cols-[auto_minmax(0,1fr)] items-center justify-items-start gap-x-3 gap-y-2 border-[#a98769] bg-[#fffdf9] p-3 text-left sm:grid-cols-[auto_minmax(0,1fr)_auto] sm:p-4;
 }
-.admin-page .room-upload-layout .upload-zone:hover,
-.admin-page .room-upload-layout .upload-zone.is-dragging {
+.admin-page .room-upload-layout .upload-zone:is(:hover, .is-dragging):not(:has(input:disabled)) {
     @apply border-[#79543e] bg-[#f6eee3];
 }
-.admin-page .room-upload-layout .upload-zone > strong {
-    @apply text-lg leading-7;
+.room-upload-title {
+    @apply text-sm font-semibold leading-5;
 }
 .admin-page .room-upload-layout .room-upload-symbol {
-    @apply mb-1 flex size-16 items-center justify-center rounded-full bg-[#f2ece2] text-[#79543e];
+    @apply grid size-9 place-items-center rounded-full bg-[#f2ece2] text-[#79543e];
 }
 .room-upload-symbol .admin-icon {
-    @apply size-8;
+    @apply size-5;
 }
 .admin-page .room-upload-layout .room-upload-choose {
-    @apply mt-3 inline-flex min-h-12 items-center justify-center gap-3 rounded-lg bg-[#79543e] px-6 py-3 text-sm font-medium text-white;
+    @apply col-start-2 inline-flex min-h-11 items-center gap-2 rounded-lg bg-[#79543e] px-3 py-2 text-sm font-medium text-white sm:col-start-auto;
+}
+.admin-page .room-upload-layout .upload-zone:is(:hover, :focus-within):not(:has(input:disabled)) .room-upload-choose {
+    @apply bg-[#654431];
+}
+.admin-page .room-upload-layout .upload-zone input:disabled {
+    @apply cursor-not-allowed;
+}
+@media (prefers-reduced-motion: reduce) {
+    .admin-page .room-upload-layout .upload-zone {
+        @apply transition-none;
+    }
 }
 .room-upload-info {
-    @apply rounded-xl border border-[#e5d8c7] bg-[#f4efe6] p-4;
-}
-.room-upload-info h4 {
-    @apply mt-0 mb-3 text-base font-semibold;
+    @apply grid grid-cols-2 content-center gap-2 rounded-xl border border-[#e5d8c7] bg-[#f4efe6] p-3 lg:grid-cols-1;
 }
 .room-upload-info > div {
-    @apply mb-2 flex items-start gap-3 rounded-lg bg-[#fffdf9]/70 p-3 last:mb-0;
+    @apply flex min-w-0 items-start gap-2;
 }
 .room-upload-info > div > .admin-icon {
-    @apply size-9 shrink-0 rounded-full border border-white bg-[#f4ede3] p-2 text-[#79543e];
+    @apply mt-0.5 size-4 shrink-0 text-[#79543e];
 }
 .room-upload-info p {
     @apply m-0 min-w-0;
@@ -3345,7 +3359,7 @@ html:has(> body.admin-page) {
     @apply block text-sm font-medium text-[#45392e];
 }
 .room-upload-info small {
-    @apply mt-1 block text-xs leading-5 text-[#736b61];
+    @apply block text-xs leading-4 text-[#736b61];
 }
 .room-images-heading {
     @apply mt-7 mb-4 flex flex-wrap items-center justify-between gap-3;
@@ -3396,10 +3410,13 @@ html:has(> body.admin-page) {
     @apply min-h-10 w-full min-w-0 rounded-lg border border-[#ddd5ca] bg-white px-2 py-2 text-sm text-[#302d29];
 }
 .room-image-save-state {
-    @apply flex items-start gap-1 rounded-md bg-[#faf1df] px-2 py-1 text-[10px] leading-5 text-[#87602f];
+    @apply flex items-center gap-1.5 rounded-md bg-[#faf1df] px-2 py-1 text-xs leading-4 text-[#87602f];
+}
+.room-image-save-state[data-state="uploaded"] {
+    @apply bg-[#eaf5ee] text-[#286244];
 }
 .room-image-save-state .admin-icon {
-    @apply mt-0.5 size-3 shrink-0;
+    @apply size-3.5 shrink-0;
 }
 .room-image-card-actions {
     @apply flex flex-wrap items-center gap-2;
@@ -3657,9 +3674,6 @@ html:has(> body.admin-page) {
     }
     .admin-page .admin-filters :is(input, select) {
         @apply text-base;
-    }
-    .admin-page .room-upload-layout .upload-zone {
-        @apply min-h-48 px-4 py-6;
     }
     .admin-page .room-image-card-top {
         @apply grid-cols-1;
