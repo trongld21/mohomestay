@@ -115,7 +115,7 @@ function render_overview_dashboard(?array $report, string $error, string $from, 
                         <div><dt><?= e($label) ?></dt><dd><?= e($money($report['totals'][$key])) ?></dd></div>
                     <?php endforeach ?>
                 </dl>
-                <p class="border-t border-[#e7ded2] px-5 py-3 text-xs leading-5 text-[#70645b]">Không gồm đơn thử hoặc đơn phòng đã hủy. Thu trừ chi là dòng tiền, chưa phải lợi nhuận. Phiếu chi chỉ tính các phiếu được chọn đưa vào dòng tiền.</p>
+                <p class="border-t border-[#e7ded2] px-5 py-3 text-xs leading-5 text-[#70645b]">Tổng tiền nhận gồm khoản đã thanh toán của đơn phòng đã hủy và loại trừ đơn thử. Phiếu chi chỉ tính các phiếu được chọn đưa vào dòng tiền.</p>
             </section>
             <?php if ($report['totals']['collected'] == 0): ?>
                 <p class="rounded-xl border border-dashed border-[#dfd3c4] bg-[#fffdf9] p-5 text-sm text-[#70645b]">Chưa có tiền nhận trong khoảng ngày đã chọn. Bạn có thể chọn khoảng ngày khác hoặc xem các phiếu chi bên dưới.</p>

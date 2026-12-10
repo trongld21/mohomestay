@@ -1004,7 +1004,7 @@
                     ? "Giờ nhận phòng sẽ đổi thành thời điểm hiện tại, giờ trả và giá gói giữ nguyên. Hệ thống kiểm tra trùng lịch trước khi xác nhận."
                     : button.dataset.bookingAction === "CHECKED_OUT"
                         ? "Đơn sẽ kết thúc ngay và ngừng giữ phần thời gian còn lại. Thanh toán được giữ riêng."
-                        : "Đơn sẽ bị hủy, ngừng giữ lịch và tiền của đơn được loại khỏi doanh thu. Lịch sử thanh toán vẫn được lưu; thao tác này không tự hoàn tiền cho khách."),
+                        : "Đơn sẽ bị hủy và ngừng giữ lịch. Khoản đã thanh toán vẫn được tính vào tổng tiền nhận. Hệ thống không tự hoàn tiền cho khách."),
                 confirmLabel: confirmation[1],
                 cancelLabel: "Quay lại",
                 tone: button.dataset.bookingAction === "CANCELLED" ? "danger" : "info",
