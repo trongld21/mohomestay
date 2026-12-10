@@ -13,6 +13,25 @@ $tmp=tempnam(sys_get_temp_dir(),'lang-upload-');
 file_put_contents($tmp,base64_decode('/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAP//////////////////////////////////////////////////////////////////////////////////////2wBDAf//////////////////////////////////////////////////////////////////////////////////////wAARCAABAAEDASIAAhEBAxEB/8QAFQABAQAAAAAAAAAAAAAAAAAAAAX/xAAUEAEAAAAAAAAAAAAAAAAAAAAA/9oADAMBAAIQAxAAAAF//8QAFBABAAAAAAAAAAAAAAAAAAAAAP/aAAgBAQABBQJ//8QAFBEBAAAAAAAAAAAAAAAAAAAAAP/aAAgBAwEBPwF//8QAFBEBAAAAAAAAAAAAAAAAAAAAAP/aAAgBAgEBPwF//8QAFBABAAAAAAAAAAAAAAAAAAAAAP/aAAgBAQAGPwJ//8QAFBABAAAAAAAAAAAAAAAAAAAAAP/aAAgBAQABPyF//9oADAMBAAIAAwAAABD/xAAUEQEAAAAAAAAAAAAAAAAAAAAA/9oACAEDAQE/EH//xAAUEQEAAAAAAAAAAAAAAAAAAAAA/9oACAECAQE/EH//xAAUEAEAAAAAAAAAAAAAAAAAAAAA/9oACAEBAAE/EH//2Q=='));
 $valid=validate_room_upload(['error'=>UPLOAD_ERR_OK,'size'=>filesize($tmp),'name'=>'room.jpg'],$tmp);
 upload_check($valid['extension']==='jpg'&&$valid['mime']==='image/jpeg','JPEG that phai duoc chap nhan');
+foreach ([
+    UPLOAD_ERR_INI_SIZE => [413, 'upload_max_filesize'],
+    UPLOAD_ERR_FORM_SIZE => [413, 'vượt giới hạn'],
+    UPLOAD_ERR_PARTIAL => [422, 'chỉ nhận được một phần'],
+    UPLOAD_ERR_NO_FILE => [422, 'chưa nhận được ảnh'],
+    UPLOAD_ERR_NO_TMP_DIR => [500, 'thư mục tạm'],
+    UPLOAD_ERR_CANT_WRITE => [500, 'không ghi được'],
+    UPLOAD_ERR_EXTENSION => [500, 'tiện ích PHP'],
+] as $uploadError => [$httpStatus, $message]) {
+    try {
+        store_room_upload(['error' => $uploadError, 'tmp_name' => ''], 'room_01');
+        upload_check(false, 'A failed PHP upload must not reach storage');
+    } catch (BookingException $error) {
+        upload_check(
+            $error->httpStatus === $httpStatus && str_contains($error->getMessage(), $message),
+            'Incorrect response for PHP upload error ' . $uploadError
+        );
+    }
+}
 upload_throws(fn()=>validate_room_upload(['error'=>UPLOAD_ERR_OK,'size'=>9*1024*1024,'name'=>'large.jpg'],$tmp),'File qua 8 MiB phai bi tu choi');
 $fake=tempnam(sys_get_temp_dir(),'lang-fake-');file_put_contents($fake,'<?php echo 1;');
 upload_throws(fn()=>validate_room_upload(['error'=>UPLOAD_ERR_OK,'size'=>filesize($fake),'name'=>'fake.jpg'],$fake),'File gia anh phai bi tu choi');

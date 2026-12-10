@@ -885,27 +885,72 @@ html:has(.hr-personnel-dialog[open]) {
 
 /* Room detail: image-led layout, quiet cream surfaces and a coffee booking panel. */
 .admin-page .ui-toast-region {
-    @apply fixed bottom-auto left-auto z-[140] flex w-[calc(100%-2rem)] max-w-sm flex-col gap-3;
+    @apply fixed bottom-auto left-auto z-[140] flex w-[calc(100%-2rem)] max-w-[31rem] flex-col gap-3;
     top: max(16px, env(safe-area-inset-top));
     right: max(16px, env(safe-area-inset-right));
 }
 .admin-page .ui-toast {
-    @apply grid grid-cols-[12px_minmax(0,1fr)_36px] items-start gap-2 rounded-xl border border-[#e5ddd2] bg-[#fffdf9] p-3 shadow-[0_8px_24px_rgba(56,40,30,0.14)];
+    --toast-surface: #fffdf9;
+    --toast-border: #ded5c9;
+    --toast-text: #352e28;
+    --toast-detail: #62574e;
+    --toast-icon: #705642;
+    --toast-symbol: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.3' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='10.5'/%3E%3Cpath d='M12 11v6m0-10h.01'/%3E%3C/svg%3E");
+    @apply grid grid-cols-[2rem_minmax(0,1fr)_2.75rem] items-center gap-3 rounded-xl border py-3 pr-2 pl-4 sm:grid-cols-[2.5rem_minmax(0,1fr)_2.75rem] sm:gap-4 sm:py-4 sm:pr-3 sm:pl-5;
+    background: var(--toast-surface);
+    border-color: var(--toast-border);
+    color: var(--toast-text);
+    box-shadow: 0 5px 18px #3525191a;
+}
+.admin-page .ui-toast--success {
+    --toast-border: #76bb91;
+    --toast-icon: #298454;
+    --toast-symbol: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.3' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='10.5'/%3E%3Cpath d='m7.5 12 3 3 6-6'/%3E%3C/svg%3E");
+}
+.admin-page .ui-toast--warning {
+    --toast-surface: #f5cd55;
+    --toast-border: #e3b744;
+    --toast-text: #493401;
+    --toast-detail: #533d05;
+    --toast-icon: #674b06;
+}
+.admin-page .ui-toast--error {
+    --toast-surface: #be353b;
+    --toast-border: #be353b;
+    --toast-text: #fff;
+    --toast-detail: #fff3f3;
+    --toast-icon: #fff;
+    --toast-symbol: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.3' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='10.5'/%3E%3Cpath d='m4.6 4.6 14.8 14.8'/%3E%3C/svg%3E");
 }
 .admin-page .ui-toast > div {
-    @apply min-w-0 py-1;
+    @apply min-w-0;
+    overflow-wrap: anywhere;
 }
 .admin-page .ui-toast strong {
-    @apply block break-words font-sans text-sm font-semibold leading-6 text-[#40342b];
+    @apply block font-sans text-base font-semibold leading-snug empty:hidden sm:text-xl;
 }
 .admin-page .ui-toast p {
-    @apply mt-0.5 mb-0 break-words text-xs leading-5 text-[#736b61] empty:hidden;
+    @apply mt-1 mb-0 text-sm leading-snug empty:hidden sm:text-base;
+    color: var(--toast-detail);
 }
 .admin-page .ui-toast__icon {
-    @apply mt-3;
+    @apply m-0 block size-full rounded-none;
+    aspect-ratio: 1;
+    height: auto;
+    background: var(--toast-icon);
+    mask: var(--toast-symbol) center / contain no-repeat;
 }
 .admin-page .ui-toast button {
-    @apply flex size-9 cursor-pointer items-center justify-center rounded-lg text-xl text-[#736b61] hover:bg-[#f2ebe1] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#79543e];
+    @apply grid size-11 cursor-pointer place-items-center self-start rounded-lg text-[0px] focus-visible:outline-2 focus-visible:outline-offset-1;
+    color: var(--toast-text);
+}
+.admin-page .ui-toast button::before {
+    content: "";
+    @apply col-start-1 row-start-1 size-[1.125rem] bg-current;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='m4 4 16 16M20 4 4 20'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+.admin-page .ui-toast button:enabled:hover {
+    background: color-mix(in srgb, currentColor 12%, transparent);
 }
 @media (prefers-reduced-motion: reduce) {
     .admin-page .ui-toast,
