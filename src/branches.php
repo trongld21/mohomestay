@@ -185,8 +185,8 @@ function render_branch_selector(bool $admin = false): void
     $branches = [1, 2];
     if ($admin) {
         $account = current_account();
-        if ($account !== null && empty($account['root'])) {
-            $branches = [(int)$account['branch_id']];
+        if ($account !== null) {
+            $branches = account_allowed_branches($account);
         }
     }
     ?>

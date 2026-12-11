@@ -5,7 +5,7 @@ require_once __DIR__ . '/branches.php';
 
 function render_admin_branch_switcher(array $account): void
 {
-    $ids = $account['root'] ? [1, 2] : [(int)$account['branch_id']];
+    $ids = account_allowed_branches($account);
     ?>
     <details class="branch-switcher" data-branch-switcher>
         <summary class="branch-switcher-trigger" aria-label="Chọn chi nhánh · <?= e(branch_label()) ?>">

@@ -85,6 +85,12 @@ try {
     $one->exec("INSERT INTO accounts(id,name,email,password_hash,permissions) VALUES(REPEAT('e',32),'Legacy Staff','legacy@example.test','fixture-hash','[]')");
     run_migrations_for($one);
     branch_expect((int)$one->query('SELECT branch_id FROM accounts')->fetchColumn() === 1, 'Legacy staff must migrate to branch 1');
+    $one->exec("DELETE FROM schema_migrations WHERE version='036_account_both_branches'");
+    $one->exec("INSERT INTO accounts(id,name,email,password_hash,permissions,branch_id,is_active)
+        VALUES(REPEAT('f',32),'Other Staff','other@example.test','fixture-hash','[]',2,0)");
+    run_migrations_for($one);
+    branch_expect((int)$one->query('SELECT COUNT(*) FROM accounts WHERE branch_id=3')->fetchColumn() === 2, 'Existing staff from either branch gain both branches');
+    branch_expect((int)$one->query("SELECT is_active FROM accounts WHERE email='other@example.test'")->fetchColumn() === 0, 'Migration must preserve disabled staff');
     $id = str_repeat('a', 32);
     $insertBooking = "INSERT INTO bookings(id,booking_code,room_id,check_in,check_out,stay_package,access_token,total_price,number_of_guests,guest_name,guest_phone,status,payment_status)
         VALUES(?,? ,?,'2026-11-21 03:00:00','2026-11-21 06:00:00','3h',?, ?,2,?,'0900000000','CHECKED_OUT','PAID')";
@@ -116,7 +122,7 @@ try {
     $one->exec("DELETE FROM schema_migrations WHERE version='031_account_branches'");
     $two->exec("DELETE FROM schema_migrations WHERE version='031_account_branches'");
     run_migrations();
-    branch_expect((int)$two->query('SELECT branch_id FROM accounts')->fetchColumn() === 2, 'Repeated migration must preserve staff assignment and shared accounts');
+    branch_expect((int)$two->query('SELECT COUNT(*) FROM accounts WHERE branch_id=2')->fetchColumn() === 2, 'Repeated migration must preserve staff assignment and shared accounts');
     $two->exec("INSERT INTO rooms(id,name,slug,price) VALUES('only-two','Phòng CN2','only-two',300000)");
     $two->prepare($insertBooking)->execute([$id, 'MO-AAAAAAAAAA', 'only-two', str_repeat('a', 64), 300000, 'Chi nhánh 2']);
     $two->prepare("INSERT INTO payments(id,booking_id,amount,payment_method,status,paid_at) VALUES(?,?,?,'manual_transfer','PAID','2026-11-21 03:00:00')")

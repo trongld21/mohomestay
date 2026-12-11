@@ -22,11 +22,11 @@ Chạy `php tools/migrate.php` trước khi sử dụng. Migration giữ nguyên
 **các bảng rỗng** có tiền tố `b2_` trong cùng database cho chi nhánh 2: phòng/gói giá,
 đặt phòng, thanh toán, bill bán hàng, kho, phiếu chi, ưu đãi, mã cửa, nhân sự và lương.
 Không sao chép phòng mẫu, mã TTLock, lịch sử hay tồn kho. Bảng tài khoản dùng chung,
-nhưng mỗi nhân viên được Super Admin gán đúng một chi nhánh trong **Quản lý tài khoản**.
-Migration `031_account_branches.sql` mặc định gán tài khoản nhân viên cũ cho chi nhánh 1.
-Quyền chức năng chỉ có hiệu lực tại chi nhánh được gán; chỉ Super Admin được quản lý cả hai.
-Đăng nhập từ bất kỳ trang đăng nhập nào đều đưa nhân viên về chi nhánh được gán.
-API quản trị trả 403 nếu truy cập sai chi nhánh. Đổi chi nhánh tài khoản sẽ vô hiệu phiên cũ,
+và Super Admin có thể gán một hoặc cả hai chi nhánh trong **Quản lý tài khoản**.
+Migration `036_account_both_branches.sql` cấp cả hai chi nhánh cho nhân viên hiện có.
+Quyền chức năng có hiệu lực tại các chi nhánh được gán. Nhân viên có cả hai chi nhánh có thể
+chuyển qua menu quản trị và đăng nhập từ chi nhánh đang mở.
+API quản trị trả 403 nếu truy cập sai chi nhánh. Đổi phạm vi chi nhánh sẽ vô hiệu phiên cũ,
 nhân viên cần đăng nhập lại. Việc xem các trang công khai vẫn hoạt động như khách truy cập.
 Báo cáo và CSV chỉ lấy dữ liệu của chi nhánh đang mở, không cộng chung hai chi nhánh.
 

@@ -5,6 +5,10 @@ declare(strict_types=1);
 require dirname(__DIR__) . '/src/booking.php';
 require dirname(__DIR__) . '/src/accounts.php';
 
+const LOGIN_LIFETIME = 3600;
+session_save_path(sys_get_temp_dir());
+session_start();
+
 function db(): PDO
 {
     static $pdo;
@@ -54,7 +58,7 @@ account_check(!array_key_exists('people-counter.view', account_permission_labels
 save_account(['name' => 'Staff', 'email' => 'staff@example.test', 'password' => 'test-password-123', 'is_active' => 'on'], false);
 $row = db()->query('SELECT * FROM accounts')->fetch();
 account_check(password_verify('test-password-123', $row['password_hash']), 'Passwords must be hashed');
-account_check((int)$row['branch_id'] === 1, 'Existing/default staff must belong to branch 1');
+account_check((int)$row['branch_id'] === ACCOUNT_BOTH_BRANCHES, 'New staff default to both branches');
 $id = $row['id'];
 $_SESSION['account_id'] = $id;
 $_SESSION['account_version'] = 1;
@@ -281,7 +285,7 @@ account_check(str_contains($rootNavigation, 'href="/admin/personnel"') && str_co
 
 $previousBranch = getenv('MO_BRANCH');
 try {
-    foreach ([0, 3, 'all', '', true, [1, 2]] as $invalidBranch) {
+    foreach ([0, 4, 'all', '', true, [1, 2]] as $invalidBranch) {
         try {
             validate_account_branch($invalidBranch);
             throw new LogicException('Invalid branch accepted');
@@ -315,8 +319,21 @@ try {
     account_check(account_admin_url(account_home()) === '/chi-nhanh/1/admin#rooms', 'Branch 1 landing must stay explicit when current page is branch 2');
     putenv('MO_BRANCH=1');
     account_check(account_branch_allowed() && can_use('rooms.view'), 'Reassigned staff must gain only the assigned branch');
+    unset($_SESSION['account_id'], $_SESSION['account_version']);
+    save_account(['id' => $staffTwo['id'], 'name' => 'Staff 2', 'email' => 'staff2@example.test', 'is_active' => 'on', 'branch_id' => '3'], false);
+    account_check(account_login('staff2@example.test', 'test-password-123'), 'A staff account assigned both branches can sign in');
+    account_check(account_branch_allowed(null, 1) && account_branch_allowed(null, 2) && !account_branch_allowed(null, 3), 'Both permits only actual branches');
+    putenv('MO_BRANCH=2');
+    account_check(account_admin_url(account_home()) === '/chi-nhanh/2/admin#rooms', 'Staff assigned both branches can land on the requested branch');
+    account_check(can_use('rooms.view') && !can_use('rooms.edit') && !can_use('accounts'), 'Both branches retain the same functional permissions');
+    ob_start();
+    render_admin_navigation('/admin');
+    $navigation = ob_get_clean();
+    account_check(preg_match_all('/\bdata-branch-switch(?=\s|=|>)/', $navigation) === 2, 'Staff assigned both branches see both switcher options');
+    account_check(!str_contains($navigation, 'href="/admin/branches"'), 'Branch management remains restricted to Super Admin');
 } finally {
     putenv($previousBranch === false ? 'MO_BRANCH' : 'MO_BRANCH=' . $previousBranch);
 }
 
+session_destroy();
 echo "Account authorization, branch assignment, scope and session invalidation tests: OK\n";

@@ -17,7 +17,7 @@ function render_permission_manager(array $accounts, string $error): void
             'email' => $account['email'],
             'active' => (bool)$account['is_active'],
             'branchId' => (int)$account['branch_id'],
-            'branchName' => branch_label((int)$account['branch_id']),
+            'branchName' => account_branch_label((int)$account['branch_id']),
             'grants' => $grants,
         ];
         if ($account['id'] === $requested) {
@@ -81,7 +81,7 @@ function render_permission_manager(array $accounts, string $error): void
                             <div class="min-w-0">
                                 <h2 class="break-words text-xl font-semibold" data-selected-name><?= e($selected['name']) ?></h2>
                                 <p class="mt-1 break-all text-sm text-[#70645b]" data-selected-email><?= e($selected['email']) ?></p>
-                                <p class="mt-2 text-sm font-semibold text-[#79543e]" data-selected-branch><?= e(branch_label((int)$selected['branch_id'])) ?></p>
+                                <p class="mt-2 text-sm font-semibold text-[#79543e]" data-selected-branch><?= e(account_branch_label((int)$selected['branch_id'])) ?></p>
                             </div>
                             <span class="rounded-md bg-[#f3eee6] px-3 py-2 text-xs font-medium" data-selected-status><?= $selected['is_active'] ? 'Đang hoạt động' : 'Đã khóa đăng nhập' ?></span>
                         </div>

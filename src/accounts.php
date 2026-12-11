@@ -4,17 +4,32 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/branches.php';
 
+const ACCOUNT_BOTH_BRANCHES = 3;
+
+function account_allowed_branches(array $account): array
+{
+    $assignment = (int)($account['branch_id'] ?? 0);
+    if (!empty($account['root']) || $assignment === ACCOUNT_BOTH_BRANCHES) {
+        return [1, 2];
+    }
+    return in_array($assignment, [1, 2], true) ? [$assignment] : [];
+}
+
+function account_branch_label(int $assignment): string
+{
+    return $assignment === ACCOUNT_BOTH_BRANCHES ? 'Cả hai chi nhánh' : branch_label($assignment);
+}
+
 function account_branch_allowed(?array $account = null, ?int $branch = null): bool
 {
     $account ??= current_account();
-    return $account !== null && (!empty($account['root'])
-        || (int)($account['branch_id'] ?? 0) === ($branch ?? branch_id()));
+    return $account !== null && in_array($branch ?? branch_id(), account_allowed_branches($account), true);
 }
 
 function account_admin_url(string $url): string
 {
     $account = current_account();
-    if ($account !== null && empty($account['root'])) {
+    if ($account !== null && empty($account['root']) && count(account_allowed_branches($account)) === 1) {
         // Keep branch 1 explicit so redirects from a branch-2 login page cannot
         // have the current URL's branch automatically prepended again.
         return '/chi-nhanh/' . (int)$account['branch_id'] . $url;
@@ -24,8 +39,8 @@ function account_admin_url(string $url): string
 
 function validate_account_branch(mixed $value): int
 {
-    if (!in_array($value, [1, 2, '1', '2'], true)) {
-        throw new BookingException('Chọn chi nhánh 1 hoặc chi nhánh 2 cho tài khoản.', 422);
+    if (!in_array($value, [1, 2, ACCOUNT_BOTH_BRANCHES, '1', '2', (string)ACCOUNT_BOTH_BRANCHES], true)) {
+        throw new BookingException('Chọn chi nhánh 1, chi nhánh 2 hoặc cả hai chi nhánh.', 422);
     }
     return (int)$value;
 }
@@ -57,7 +72,7 @@ function current_account(): ?array
     $stmt->execute([$_SESSION['account_id']]);
     $account = $stmt->fetch();
     if (!$account || !$account['is_active'] || (int)$account['session_version'] !== (int)($_SESSION['account_version'] ?? 0)
-        || !in_array((int)$account['branch_id'], [1, 2], true)) {
+        || !account_allowed_branches($account)) {
         return null;
     }
     $account['root'] = false;
@@ -127,7 +142,7 @@ function account_login(string $email, string $password): bool
         $stmt = db(1)->prepare('SELECT * FROM accounts WHERE email = ? AND is_active = 1');
         $stmt->execute([$email]);
         $account = $stmt->fetch();
-        if (!$account || !in_array((int)$account['branch_id'], [1, 2], true)
+        if (!$account || !account_allowed_branches($account)
             || !password_verify($password, $account['password_hash'])) {
             return false;
         }
@@ -208,7 +223,7 @@ function save_account(array $data, bool $permissionsOnly): void
         throw new BookingException('Mật khẩu cần từ 12 đến 72 byte.', 422);
     }
     $active = isset($data['is_active']) ? 1 : 0;
-    $branch = validate_account_branch($data['branch_id'] ?? ($existing['branch_id'] ?? 1));
+    $branch = validate_account_branch($data['branch_id'] ?? ($existing['branch_id'] ?? ACCOUNT_BOTH_BRANCHES));
     try {
         if ($id === '') {
             $stmt = db(1)->prepare('INSERT INTO accounts (id, name, email, password_hash, is_active, permissions, branch_id) VALUES (?, ?, ?, ?, ?, ?, ?)');

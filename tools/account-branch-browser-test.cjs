@@ -29,7 +29,7 @@ async function login(page, email, secret, loginPath = "/auth/login") {
 
 async function chooseBranch(form, branch) {
     await form.getByRole("combobox", { name: "Chi nhánh được quản lý", exact: true }).click();
-    await form.getByRole("option", { name: `Chi nhánh ${branch}`, exact: true }).click();
+    await form.getByRole("option", { name: branch === 3 ? "Cả hai chi nhánh" : `Chi nhánh ${branch}`, exact: true }).click();
 }
 
 async function saveForm(page, form, label) {
@@ -55,7 +55,7 @@ async function createStaff(page, branch) {
     for (const permission of ["rooms.view", "rooms.create", "bookings.view", "bookings.overview", "expenses.view"]) {
         await page.locator(`input[value="${permission}"]`).check();
     }
-    assert.equal(await page.locator("[data-selected-branch]").innerText(), `Chi nhánh ${branch}`);
+    assert.equal(await page.locator("[data-selected-branch]").innerText(), branch === 3 ? "Cả hai chi nhánh" : `Chi nhánh ${branch}`);
     await saveForm(page, page.locator("[data-permission-form]"), "Lưu quyền");
     return id;
 }
@@ -116,6 +116,7 @@ async function assertStaffScope(browser, branch, width) {
         await login(root, "branch-test@example.test", "branch-test-only");
         const staffOne = await createStaff(root, 1);
         const staffTwo = await createStaff(root, 2);
+        await createStaff(root, 3);
         for (const width of [1440, 390]) {
             await root.setViewportSize({ width, height: 1000 });
             await root.goto(base + "/admin/accounts");
@@ -125,6 +126,22 @@ async function assertStaffScope(browser, branch, width) {
                 const staff = await assertStaffScope(browser, branch, width);
                 await staff.context.close();
             }
+            const both = await newContext(browser, width);
+            const page = await both.newPage();
+            await login(page, "staff3@example.test", password, "/chi-nhanh/2/auth/login");
+            assert.ok(page.url().startsWith(base + "/chi-nhanh/2/admin"));
+            if (width < 1280) {
+                await page.locator("[data-admin-menu-toggle]").click();
+            }
+            await page.locator("[data-branch-switcher] > summary").click();
+            const selector = page.getByRole("navigation", { name: "Chọn chi nhánh" });
+            assert.equal(await selector.getByRole("link").count(), 2);
+            await selector.getByRole("link", { name: "Chi nhánh 1" }).click();
+            await page.waitForURL(base + "/admin");
+            assert.equal((await both.request.get(base + "/api/admin/rooms")).status(), 200);
+            assert.equal((await both.request.get(base + "/chi-nhanh/2/api/admin/rooms")).status(), 200);
+            assert.equal((await both.request.get(base + "/chi-nhanh/2/admin/accounts")).status(), 403);
+            await both.close();
         }
         const activeStaff = await assertStaffScope(browser, 2, 1440);
         await root.goto(base + "/admin/accounts");
