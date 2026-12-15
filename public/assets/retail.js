@@ -66,7 +66,7 @@
         const discount = Number(one("[data-cart-discount]").value || 0);
         const valid = Number.isInteger(discount) && discount >= 0 && discount <= 100;
         one("[data-cart-payable]").textContent = valid
-            ? `Khách cần trả: ${cash(Math.round(base * (100 - discount) / 100))} · Giảm ${discount}%`
+            ? `Tiền hàng sau giảm: ${cash(Math.round(base * (100 - discount) / 100))} · Giảm ${discount}%`
             : "Nhập giảm giá từ 0 đến 100%.";
     }
     function renderCart(resetTotal = true) {
@@ -101,7 +101,7 @@
         one("[data-sales-revenue]").textContent = "Doanh thu trong bộ lọc: " + cash(result.revenue);
         one("[data-sales-quantity]").textContent = `Đã bán / tặng: ${Number(result.quantitySold)} sản phẩm · ${Number(result.count)} đơn trong bộ lọc`;
         one("[data-sales-products]").innerHTML = (result.productSales || []).map((item) => `<span class="rounded-lg bg-stone-100 px-3 py-2">${escape(item.product_name)}: <strong>${Number(item.quantity)}</strong></span>`).join("");
-        one("[data-sales-history]").innerHTML = result.sales.length ? `<table><thead><tr><th>Mã đơn</th><th>Phòng</th><th>Ngày tạo</th><th>Giá chốt</th><th>Thanh toán</th><th>Thao tác</th></tr></thead><tbody>${result.sales.map((item) => `<tr>
+        one("[data-sales-history]").innerHTML = result.sales.length ? `<table><thead><tr><th>Mã đơn</th><th>Phòng</th><th>Ngày tạo</th><th>Tiền hàng sau giảm</th><th>Thanh toán</th><th>Thao tác</th></tr></thead><tbody>${result.sales.map((item) => `<tr>
             <td class="font-semibold">${escape(item.sale_code)}</td><td>${escape(item.room_name_snapshot || "Không gắn phòng")}${item.booking_code_snapshot ? `<span class="mt-1 block text-xs text-stone-500">${escape(item.booking_code_snapshot)}</span>` : ""}</td><td>${escape(dateTime(item.created_at))}</td>
             <td>${cash(item.total)}</td><td>${item.status === "CANCELLED" ? "Đã hủy" : item.status === "PAID" ? (item.completion_method === "GIFT" ? "Tặng khách" : "Đã hoàn thành") : "Chờ thanh toán"}</td>
             <td><div class="flex flex-wrap gap-2"><button class="timeline-button" type="button" data-sale-open="${escape(item.id)}">Xem đơn / QR</button>
@@ -171,7 +171,7 @@
         const cancelled = sale.status === "CANCELLED";
         const pending = sale.status === "PENDING";
         const safeLink = typeof sale.checkout_url === "string" && /^https:\/\/pay\.payos\.vn\//.test(sale.checkout_url);
-        detail.innerHTML = `<p class="text-lg font-semibold">${escape(sale.sale_code)}</p>
+        detail.innerHTML = `<p class="text-lg font-semibold">Mã bán hàng: ${escape(sale.sale_code)}</p>
             <p class="text-sm font-semibold">Phòng: ${escape(sale.room_name_snapshot || "Không gắn phòng")}</p>
             ${sale.booking_code_snapshot ? `<p class="text-sm">Đơn đặt phòng: <strong>${escape(sale.booking_code_snapshot)}</strong></p>` : ""}
             <p class="text-sm">${escape(dateTime(sale.created_at))} · ${cancelled ? "Đã hủy" : paid ? (sale.completion_method === "GIFT" ? "Tặng khách" : "Đã hoàn thành") : "Chờ thanh toán"}</p>
@@ -179,10 +179,10 @@
             <p class="text-sm">Theo bảng giá: ${cash(sale.listed_total)}</p>
             <p class="text-sm">Giá chốt trước giảm: ${cash(sale.subtotal || sale.listed_total)}</p>
             ${Number(sale.discount_percent) > 0 ? `<p class="text-sm">Giảm ${Number(sale.discount_percent)}%: ${cash(sale.discount_amount)}</p>` : ""}
-            <p class="text-xl font-semibold">Khách cần trả: ${cash(sale.total)}</p>
+            <p class="text-xl font-semibold">Tiền hàng sau giảm: ${cash(sale.total)}</p>
             ${cancelled ? `<p class="text-sm text-red-800">Đã hủy và hoàn kho · ${escape(sale.cancel_reason)} · ${escape(dateTime(sale.cancelled_at))}</p>` : ""}
             ${sale.completion_method === "MANUAL_TRANSFER" ? `<p class="text-sm">Xác nhận chuyển khoản trước: ${escape(sale.completion_note)} · Nhân viên ${escape(sale.completed_by)}</p>` : ""}
-            ${paid ? '<p class="text-sm text-emerald-800">Đã ghi nhận hoàn thành · ' + escape(dateTime(sale.paid_at)) + '</p>' : pending ? '<p class="text-sm text-stone-600">Đơn chưa tính doanh thu. Mở mã QR trên payOS để khách chuyển khoản.</p>' : ""}
+            ${paid ? '<p class="text-sm text-emerald-800">Đã ghi nhận hoàn thành · ' + escape(dateTime(sale.paid_at)) + '</p>' : pending ? '<p class="text-sm text-stone-600">QR chỉ thu tiền hàng, không gồm tiền phòng. Đơn chưa tính doanh thu.</p>' : ""}
             ${warning ? `<p class="text-sm text-red-800" role="status">${escape(warning)}</p>` : ""}
             <div class="flex flex-wrap gap-2">
                 ${pending && safeLink ? `<a class="timeline-button timeline-primary" href="${escape(sale.checkout_url)}" target="_blank" rel="noopener noreferrer">Mở mã QR payOS ↗</a>` : ""}

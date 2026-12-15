@@ -49,9 +49,10 @@ function render_retail_page(bool $products, bool $history = false, bool $invento
                         <label class="grid gap-1 text-sm">Phòng liên quan (không bắt buộc)<select class="timeline-input" data-sale-room><option value="">Không gắn phòng</option></select></label>
                         <div class="grid gap-3" data-cart></div>
                         <p class="text-sm" data-cart-listed>Tổng theo bảng giá: 0đ</p>
-                        <label class="grid gap-1 text-sm">Giá chốt (đ)<input class="timeline-input" data-cart-total type="number" min="1" max="100000000" step="1" <?= !can_use('sales.price') ? 'readonly' : '' ?>></label>
+                        <label class="grid gap-1 text-sm">Tiền hàng trước giảm (đ)<input class="timeline-input" data-cart-total type="number" min="1" max="100000000" step="1" <?= !can_use('sales.price') ? 'readonly' : '' ?>></label>
                         <label class="grid gap-1 text-sm">Giảm giá (%)<input class="timeline-input" data-cart-discount type="number" min="0" max="100" step="1" value="0" <?= !can_use('sales.discount') ? 'readonly' : '' ?>></label>
-                        <p class="text-sm font-semibold text-[#79543e]" data-cart-payable>Khách cần trả: 0đ</p>
+                        <p class="text-sm font-semibold text-[#79543e]" data-cart-payable>Tiền hàng sau giảm: 0đ</p>
+                        <p class="text-sm text-stone-600">QR chỉ thu tiền hàng. Phòng được chọn để đối chiếu.</p>
                         <button type="button" class="timeline-button timeline-primary" data-sale-create disabled>Chốt đơn & tạo QR</button>
                     </section>
                 </div>

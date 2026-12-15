@@ -65,6 +65,8 @@ const click = (selector, data = {}) => listeners.click({ target: { closest: (mat
     assert.equal(salePosts[1].roomId, "pink");
     assert.equal(salePosts[1].bookingId, "9".repeat(32));
     assert.match(one("[data-sale-room]").innerHTML, /MO-ACTIVE/);
+    assert.match(one("[data-sale-detail]").innerHTML, /Tiền hàng sau giảm: 25[.]000đ/);
+    assert.match(one("[data-sale-detail]").innerHTML, /không gồm tiền phòng/);
     assert.match(one("[data-sale-detail]").innerHTML, /MO-ACTIVE/);
     assert.match(one("[data-sale-detail]").innerHTML, /Phòng: Pink/);
     assert.equal(salePosts[1].items[0].quantity, 2);
